@@ -247,6 +247,30 @@
             background-color: #2D3B55;
         }
 
+        .hub-login {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e0e5eb;
+        }
+
+        .hub-login .hub-login-button {
+            padding: 10px 12px;
+            border: 1px solid #245579;
+            background: #edf5fc;
+            color: #18476a;
+            font-size: 15px;
+            font-weight: 600;
+            white-space: normal;
+        }
+
+        .hub-login .hub-login-button:hover {
+            background: #dcecf9;
+        }
+
+        .hub-login .hub-login-button:focus {
+            outline: 2px solid #245579;
+            outline-offset: 2px;
+        }
     </style>
 </head>
 <body>
@@ -276,6 +300,12 @@
                                            class="form-control btn btn-login" value="{{'Login.Login' | translate }}">
                                 </div>
                             </form>
+                            <div class="hub-login" id="hub-login-link" hidden>
+                                <a href="auth/hub/start" class="btn btn-block hub-login-button">
+                                    <span class="fa fa-sign-in" aria-hidden="true"></span>
+                                    {{ 'Login.DevOpsHub' | translate }}
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -339,5 +369,6 @@
     });
 
 </script>
+<script src="scripts/hub-login-link.js" defer></script>
 </body>
 </html>

@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.portal.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.dto.ClusterDTO;
@@ -80,6 +81,7 @@ public class ClusterController {
   }
 
   @GetMapping(value = "apps/{appId}/envs/{env}/clusters/{clusterName:.+}")
+  @HubAllowed("view")
   public ClusterDTO loadCluster(@PathVariable("appId") String appId, @PathVariable String env,
       @PathVariable("clusterName") String clusterName) {
 

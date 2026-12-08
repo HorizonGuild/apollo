@@ -16,6 +16,9 @@
  */
 package com.ctrip.framework.apollo.portal.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ctrip.framework.apollo.common.exception.BadRequestException;
 import com.ctrip.framework.apollo.core.utils.StringUtils;
 import com.ctrip.framework.apollo.portal.component.UnifiedPermissionValidator;
@@ -105,7 +108,16 @@ public class UserInfoController {
   }
 
   @GetMapping("/user")
+  @HubAllowed
   public UserInfo getCurrentUserName() {
+    if (HubRequestAccess.isManaged()) {
+      JsonNode access = HubRequestAccess.currentAccess();
+      String username = access.path("username").asText();
+      UserInfo user = new UserInfo(username);
+      user.setName(access.path("display_name").asText(username));
+      user.setEnabled(USER_ENABLED);
+      return user;
+    }
     return userInfoHolder.getUser();
   }
 

@@ -54,17 +54,26 @@ public class UnifiedPermissionValidator implements PermissionValidator {
   @Override
   public boolean hasModifyNamespacePermission(String appId, String env, String clusterName,
       String namespaceName) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.allows(appId, env, "edit");
+    }
     return getDelegate().hasModifyNamespacePermission(appId, env, clusterName, namespaceName);
   }
 
   @Override
   public boolean hasReleaseNamespacePermission(String appId, String env, String clusterName,
       String namespaceName) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.allows(appId, env, "publish");
+    }
     return getDelegate().hasReleaseNamespacePermission(appId, env, clusterName, namespaceName);
   }
 
   @Override
   public boolean hasAssignRolePermission(String appId) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasAssignRolePermission(appId);
   }
 
@@ -74,11 +83,17 @@ public class UnifiedPermissionValidator implements PermissionValidator {
       return userTokenPermissionValidator.hasAssignRolePermission(appId, env, clusterName,
           namespaceName);
     }
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasAssignRolePermission(appId);
   }
 
   @Override
   public boolean hasCreateNamespacePermission(String appId) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasCreateNamespacePermission(appId);
   }
 
@@ -88,16 +103,25 @@ public class UnifiedPermissionValidator implements PermissionValidator {
       return userTokenPermissionValidator.hasCreateNamespacePermission(appId, env, clusterName,
           namespaceName);
     }
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasCreateNamespacePermission(appId);
   }
 
   @Override
   public boolean hasCreateAppNamespacePermission(String appId, AppNamespace appNamespace) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasCreateAppNamespacePermission(appId, appNamespace);
   }
 
   @Override
   public boolean hasCreateClusterPermission(String appId) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasCreateClusterPermission(appId);
   }
 
@@ -105,42 +129,66 @@ public class UnifiedPermissionValidator implements PermissionValidator {
     if (UserIdentityConstants.USER_TOKEN.equals(UserIdentityContextHolder.getAuthType())) {
       return userTokenPermissionValidator.hasCreateClusterPermission(appId, env, clusterName);
     }
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasCreateClusterPermission(appId);
   }
 
   @Override
   public boolean isSuperAdmin() {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().isSuperAdmin();
   }
 
   @Override
   public boolean hasReadApplicationPermission(String appId) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.allowsAnyEnvironment(appId);
+    }
     return getDelegate().hasReadApplicationPermission(appId);
   }
 
   @Override
   public boolean shouldHideConfigToCurrentUser(String appId, String env, String clusterName,
       String namespaceName) {
+    if (HubRequestAccess.isManaged()) {
+      return !HubRequestAccess.allows(appId, env, "view");
+    }
     return getDelegate().shouldHideConfigToCurrentUser(appId, env, clusterName, namespaceName);
   }
 
   @Override
   public boolean hasCreateApplicationPermission() {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasCreateApplicationPermission();
   }
 
   @Override
   public boolean hasCreateApplicationPermission(String userId) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasCreateApplicationPermission(userId);
   }
 
   @Override
   public boolean hasManageUsersPermission() {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasManageUsersPermission();
   }
 
   @Override
   public boolean hasDeleteNamespacePermission(String appId) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasDeleteNamespacePermission(appId);
   }
 
@@ -149,6 +197,9 @@ public class UnifiedPermissionValidator implements PermissionValidator {
     if (UserIdentityConstants.USER_TOKEN.equals(UserIdentityContextHolder.getAuthType())) {
       return userTokenPermissionValidator.hasDeleteNamespacePermission(appId, env, clusterName,
           namespaceName);
+    }
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
     }
     return getDelegate().hasDeleteNamespacePermission(appId);
   }
@@ -162,6 +213,9 @@ public class UnifiedPermissionValidator implements PermissionValidator {
 
   @Override
   public boolean hasManageAppMasterPermission(String appId) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.isSystemAdmin();
+    }
     return getDelegate().hasManageAppMasterPermission(appId);
   }
 }

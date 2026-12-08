@@ -16,6 +16,8 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.exception.BadRequestException;
@@ -109,24 +111,41 @@ public class AppController implements AppManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenEnvClusterInfo>> getEnvClusterInfo(String appId) {
     requireReadApplicationPermissionForUserToken(appId);
     if (!hasReadApplicationPermissionForCurrentIdentity(appId)) {
       return ResponseEntity.ok(Collections.emptyList());
     }
-    return ResponseEntity.ok(appOpenApiService.getEnvClusterInfo(appId));
+    var environments = appOpenApiService.getEnvClusterInfo(appId);
+    if (HubRequestAccess.isManaged()) {
+      environments = environments.stream()
+          .filter(entry -> entry.getEnv() != null
+              && HubRequestAccess.allows(appId, entry.getEnv(), "view"))
+          .toList();
+    }
+    return ResponseEntity.ok(environments);
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenEnvClusterDTO>> getEnvClusters(String appId) {
     requireReadApplicationPermissionForUserToken(appId);
     if (!hasReadApplicationPermissionForCurrentIdentity(appId)) {
       return ResponseEntity.ok(Collections.emptyList());
     }
-    return ResponseEntity.ok(appOpenApiService.getEnvClusters(appId));
+    var environments = appOpenApiService.getEnvClusters(appId);
+    if (HubRequestAccess.isManaged()) {
+      environments = environments.stream()
+          .filter(entry -> entry.getEnv() != null
+              && HubRequestAccess.allows(appId, entry.getEnv(), "view"))
+          .toList();
+    }
+    return ResponseEntity.ok(environments);
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenAppDTO>> findApps(String appIds) {
     if (StringUtils.hasText(appIds)) {
       List<String> requestedAppIds = Arrays.stream(appIds.split(",")).map(String::trim)
@@ -143,7 +162,11 @@ public class AppController implements AppManagementApi {
    * @return which apps can be operated by open api
    */
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenAppDTO>> findAppsAuthorized() {
+    if (HubRequestAccess.isManaged()) {
+      return ResponseEntity.ok(filterReadableApps(appOpenApiService.getAllApps()));
+    }
     if (UserIdentityConstants.USER_TOKEN.equals(UserIdentityContextHolder.getAuthType())) {
       return ResponseEntity.ok(filterReadableApps(this.appOpenApiService.getAllApps()));
     }
@@ -155,6 +178,7 @@ public class AppController implements AppManagementApi {
    * get single app info (new added)
    */
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenAppDTO> getApp(String appId) {
     requireReadApplicationPermissionForUserToken(appId);
     if (!hasReadApplicationPermissionForCurrentIdentity(appId)) {
@@ -189,7 +213,11 @@ public class AppController implements AppManagementApi {
    * Get the current Consumer's application list (paginated) (new added)
    */
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenAppDTO>> getAppsBySelf(Integer page, Integer size) {
+    if (HubRequestAccess.isManaged()) {
+      return ResponseEntity.ok(page(filterReadableApps(appOpenApiService.getAllApps()), page, size));
+    }
     if (UserIdentityConstants.USER_TOKEN.equals(UserIdentityContextHolder.getAuthType())) {
       return ResponseEntity
           .ok(page(filterReadableApps(this.appOpenApiService.getAllApps()), page, size));
@@ -356,6 +384,9 @@ public class AppController implements AppManagementApi {
   }
 
   private boolean hasReadApplicationPermissionForCurrentIdentity(String appId) {
+    if (HubRequestAccess.isManaged()) {
+      return HubRequestAccess.allowsAnyEnvironment(appId);
+    }
     if (!UserIdentityConstants.USER_TOKEN.equals(UserIdentityContextHolder.getAuthType())) {
       return true;
     }

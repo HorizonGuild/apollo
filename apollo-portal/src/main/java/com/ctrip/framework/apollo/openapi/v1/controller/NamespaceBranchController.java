@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.dto.GrayReleaseRuleDTO;
@@ -78,6 +79,7 @@ public class NamespaceBranchController implements NamespaceBranchManagementApi {
       value = "@openapiNamespaceBranchController.canCreateBranch(#appId, #env, #clusterName, #namespaceName)")
   @ApolloAuditLog(type = OpType.CREATE, name = "NamespaceBranch.create")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<OpenNamespaceDTO> createBranch(String appId, String env, String clusterName,
       String namespaceName, String operator) {
     String resolvedOperator = resolveOperator(operator, null);
@@ -89,6 +91,7 @@ public class NamespaceBranchController implements NamespaceBranchManagementApi {
 
   @Override
   @ApolloAuditLog(type = OpType.DELETE, name = "NamespaceBranch.delete")
+  @HubAllowed("edit")
   public ResponseEntity<Void> deleteBranch(String env, String appId, String clusterName,
       String namespaceName, String branchName, String operator) {
     if (!canDeleteBranch(appId, env, clusterName, namespaceName, branchName)) {
@@ -104,6 +107,7 @@ public class NamespaceBranchController implements NamespaceBranchManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenNamespaceDTO> findBranch(String appId, String env, String clusterName,
       String namespaceName, Boolean extendInfo) {
     requireConfigReadForUserToken(appId, env, clusterName, namespaceName);
@@ -119,6 +123,7 @@ public class NamespaceBranchController implements NamespaceBranchManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenGrayReleaseRuleDTO> getBranchGrayRules(String appId, String env,
       String clusterName, String namespaceName, String branchName) {
     requireConfigReadForUserToken(appId, env, clusterName, namespaceName);
@@ -135,6 +140,7 @@ public class NamespaceBranchController implements NamespaceBranchManagementApi {
       value = "@openapiNamespaceBranchController.canMergeBranch(#appId, #env, #clusterName, #namespaceName)")
   @ApolloAuditLog(type = OpType.UPDATE, name = "NamespaceBranch.merge")
   @Override
+  @HubAllowed("publish")
   public ResponseEntity<OpenReleaseDTO> merge(String appId, String env, String clusterName,
       String namespaceName, String branchName, Boolean deleteBranch,
       NamespaceReleaseDTO namespaceReleaseDTO) {
@@ -146,6 +152,7 @@ public class NamespaceBranchController implements NamespaceBranchManagementApi {
       value = "@openapiNamespaceBranchController.canMergeBranch(#appId, #env, #clusterName, #namespaceName)")
   @ApolloAuditLog(type = OpType.UPDATE, name = "NamespaceBranch.merge")
   @Override
+  @HubAllowed("publish")
   public ResponseEntity<OpenReleaseDTO> mergeBranch(String env, String appId, String clusterName,
       String namespaceName, String branchName, Boolean deleteBranch,
       NamespaceReleaseDTO namespaceReleaseDTO, String operator) {
@@ -157,6 +164,7 @@ public class NamespaceBranchController implements NamespaceBranchManagementApi {
       value = "@openapiNamespaceBranchController.canUpdateBranchRules(#appId, #env, #clusterName, #namespaceName)")
   @ApolloAuditLog(type = OpType.UPDATE, name = "NamespaceBranch.updateBranchRules")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> updateBranchRules(String appId, String env, String clusterName,
       String namespaceName, String branchName, OpenGrayReleaseRuleDTO openGrayReleaseRuleDTO,
       String operator) {

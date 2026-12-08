@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.entity.AppNamespace;
@@ -83,6 +84,7 @@ public class NamespaceController
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenAppNamespaceDTO>> getAppNamespacesByAppId(String appId) {
     requireReadApplicationPermissionForUserToken(appId);
     if (!unifiedPermissionValidator.hasReadApplicationPermission(appId)) {
@@ -92,6 +94,7 @@ public class NamespaceController
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenAppNamespaceDTO> findAppNamespace(String appId, String namespaceName,
       Boolean extendInfo) {
     requireReadApplicationPermissionForUserToken(appId);
@@ -152,6 +155,7 @@ public class NamespaceController
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenNamespaceDTO> findNamespace(String appId, String env,
       String clusterName, String namespaceName, Boolean fillItemDetail, Boolean extendInfo) {
     requireConfigReadForUserToken(appId, env, clusterName, namespaceName);
@@ -160,6 +164,7 @@ public class NamespaceController
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenNamespaceDTO>> findNamespaces(String appId, String env,
       String clusterName, Boolean fillItemDetail, Boolean extendInfo) {
     return ResponseEntity.ok(filterReadableNamespaces(appId, env, clusterName,
@@ -179,6 +184,7 @@ public class NamespaceController
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenNamespaceLockDTO> getNamespaceLock(String appId, String env,
       String clusterName, String namespaceName) {
     if (shouldHideConfigToPortalUser(appId, env, clusterName, namespaceName)) {
@@ -224,6 +230,7 @@ public class NamespaceController
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<Map<String, Map<String, Boolean>>> getNamespacesReleaseStatus(
       String appId) {
     requireReadApplicationPermissionForUserToken(appId);

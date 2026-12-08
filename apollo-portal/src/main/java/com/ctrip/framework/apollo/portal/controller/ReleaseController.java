@@ -16,6 +16,8 @@
  */
 package com.ctrip.framework.apollo.portal.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
 import com.ctrip.framework.apollo.common.dto.ReleaseDTO;
 import com.ctrip.framework.apollo.common.exception.BadRequestException;
 import com.ctrip.framework.apollo.common.exception.NotFoundException;
@@ -80,6 +82,7 @@ public class ReleaseController {
       value = "@unifiedPermissionValidator.hasReleaseNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @PostMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/releases")
+  @HubAllowed("publish")
   public ReleaseDTO createRelease(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @RequestBody NamespaceReleaseModel model) {
@@ -93,6 +96,9 @@ public class ReleaseController {
       throw new BadRequestException("Env: %s is not supported emergency publish now", env);
     }
 
+    if (HubRequestAccess.isManaged()) {
+      model.setReleasedBy(userInfoHolder.getUser().getUserId());
+    }
     ReleaseDTO createdRelease = releaseService.publish(model);
 
     ConfigPublishEvent event = ConfigPublishEvent.instance();
@@ -108,6 +114,7 @@ public class ReleaseController {
       value = "@unifiedPermissionValidator.hasReleaseNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @PostMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/branches/{branchName}/releases")
+  @HubAllowed("publish")
   public ReleaseDTO createGrayRelease(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @PathVariable String branchName, @RequestBody NamespaceReleaseModel model) {
@@ -125,6 +132,9 @@ public class ReleaseController {
       throw new BadRequestException("Env: %s is not supported emergency publish now", env);
     }
 
+    if (HubRequestAccess.isManaged()) {
+      model.setReleasedBy(userInfoHolder.getUser().getUserId());
+    }
     ReleaseDTO createdRelease = releaseService.publish(model);
 
     ConfigPublishEvent event = ConfigPublishEvent.instance();
@@ -137,6 +147,7 @@ public class ReleaseController {
   }
 
   @GetMapping("/envs/{env}/releases/{releaseId}")
+  @HubAllowed("view")
   public ReleaseDTO get(@PathVariable String env, @PathVariable long releaseId) {
     return getReleaseWithPermissionCheck(env, releaseId);
   }
@@ -156,6 +167,7 @@ public class ReleaseController {
 
   @GetMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/releases/all")
+  @HubAllowed("view")
   public List<ReleaseBO> findAllReleases(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @Valid @PositiveOrZero(message = "page should be positive or 0")
@@ -173,6 +185,7 @@ public class ReleaseController {
 
   @GetMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/releases/active")
+  @HubAllowed("view")
   public List<ReleaseDTO> findActiveReleases(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @Valid @PositiveOrZero(message = "page should be positive or 0")
@@ -203,6 +216,7 @@ public class ReleaseController {
 
 
   @PutMapping(path = "/envs/{env}/releases/{releaseId}/rollback")
+  @HubAllowed("publish")
   public void rollback(@PathVariable String env, @PathVariable long releaseId,
       @RequestParam(defaultValue = "-1") long toReleaseId) {
     ReleaseDTO release = releaseService.findReleaseById(Env.valueOf(env), releaseId);
@@ -216,6 +230,14 @@ public class ReleaseController {
       throw new AccessDeniedException("Access is denied");
     }
 
+    if (HubRequestAccess.isManaged() && toReleaseId > -1) {
+      ReleaseDTO target = releaseService.findReleaseById(Env.valueOf(env), toReleaseId);
+      if (target == null || !release.getAppId().equals(target.getAppId())
+          || !release.getClusterName().equals(target.getClusterName())
+          || !release.getNamespaceName().equals(target.getNamespaceName())) {
+        throw new AccessDeniedException("Rollback target is outside the authorized namespace");
+      }
+    }
     if (toReleaseId > -1) {
       releaseService.rollbackTo(Env.valueOf(env), releaseId, toReleaseId,
           userInfoHolder.getUser().getUserId());

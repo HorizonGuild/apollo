@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.exception.BadRequestException;
@@ -54,6 +55,7 @@ public class ClusterController implements ClusterManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenClusterDTO> getCluster(String appId, String clusterName, String env) {
     requireReadApplicationPermissionForUserToken(appId);
     return ResponseEntity.ok(this.clusterOpenApiService.getCluster(appId, env, clusterName));

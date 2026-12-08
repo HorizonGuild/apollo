@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.common.dto.ReleaseDTO;
 import com.ctrip.framework.apollo.common.exception.BadRequestException;
 import com.ctrip.framework.apollo.common.exception.NotFoundException;
@@ -79,6 +80,7 @@ public class ReleaseController implements ReleaseManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenReleaseDiffDTO> compareRelease(String env, Long baseReleaseId,
       Long toCompareReleaseId) {
     Env targetEnv = Env.valueOf(env);
@@ -93,6 +95,7 @@ public class ReleaseController implements ReleaseManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasReleaseNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("publish")
   public ResponseEntity<OpenReleaseDTO> createGrayDelRelease(String appId, String env,
       String clusterName, String namespaceName, String branchName,
       NamespaceGrayDelReleaseDTO namespaceGrayDelReleaseDTO, String operator) {
@@ -134,6 +137,7 @@ public class ReleaseController implements ReleaseManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasReleaseNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("publish")
   public ResponseEntity<OpenReleaseDTO> createGrayRelease(String appId, String env,
       String clusterName, String namespaceName, String branchName,
       NamespaceReleaseDTO namespaceReleaseDTO, String operator) {
@@ -154,6 +158,7 @@ public class ReleaseController implements ReleaseManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasReleaseNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("publish")
   public ResponseEntity<OpenReleaseDTO> createRelease(String appId, String env, String clusterName,
       String namespaceName, NamespaceReleaseDTO namespaceReleaseDTO, String operator) {
     NamespaceReleaseModel releaseModel = toReleaseModel(appId, env, clusterName, namespaceName,
@@ -167,6 +172,7 @@ public class ReleaseController implements ReleaseManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenReleaseDTO>> findActiveReleases(String appId, String env,
       String clusterName, String namespaceName, Integer page, Integer size) {
     if (shouldHideConfigToPortalUser(appId, env, clusterName, namespaceName)) {
@@ -179,6 +185,7 @@ public class ReleaseController implements ReleaseManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenReleaseDTO> getReleaseById(String env, Long releaseId) {
     ReleaseDTO release = findReleaseOrThrow(Env.valueOf(env), releaseId);
     checkReleaseReadAllowed(env, release);
@@ -186,6 +193,7 @@ public class ReleaseController implements ReleaseManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenReleaseDTO> loadLatestActiveRelease(String appId, String env,
       String clusterName, String namespaceName) {
     if (shouldHideConfigToPortalUser(appId, env, clusterName, namespaceName)) {
@@ -201,6 +209,7 @@ public class ReleaseController implements ReleaseManagementApi {
   }
 
   @Override
+  @HubAllowed("publish")
   public ResponseEntity<Void> rollback(String env, Long releaseId, String operator,
       Long toReleaseId) {
     ReleaseDTO release = releaseService.findReleaseById(Env.valueOf(env), releaseId);

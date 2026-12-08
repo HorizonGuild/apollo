@@ -16,6 +16,8 @@
  */
 package com.ctrip.framework.apollo.portal.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
 import com.ctrip.framework.apollo.common.dto.ItemChangeSets;
 import com.ctrip.framework.apollo.common.dto.ItemDTO;
 import com.ctrip.framework.apollo.common.dto.NamespaceDTO;
@@ -77,6 +79,7 @@ public class ItemController {
   @PutMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/items",
       consumes = {"application/json"})
+  @HubAllowed("edit")
   public void modifyItemsByText(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @RequestBody NamespaceTextModel model) {
@@ -91,6 +94,7 @@ public class ItemController {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @PostMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/item")
+  @HubAllowed("edit")
   public ItemDTO createItem(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @RequestBody ItemDTO item) {
@@ -111,6 +115,7 @@ public class ItemController {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @PutMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/item")
+  @HubAllowed("edit")
   public void updateItem(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @RequestBody ItemDTO item) {
@@ -126,6 +131,7 @@ public class ItemController {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @DeleteMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/items/{itemId}")
+  @HubAllowed("edit")
   public void deleteItem(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @PathVariable long itemId) {
@@ -143,6 +149,7 @@ public class ItemController {
 
 
   @GetMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/items")
+  @HubAllowed("view")
   public List<ItemDTO> findItems(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @RequestParam(defaultValue = "lineNum") String orderBy) {
@@ -169,6 +176,7 @@ public class ItemController {
   }
 
   @GetMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/branches/{branchName}/items")
+  @HubAllowed("view")
   public List<ItemDTO> findBranchItems(@PathVariable("appId") String appId,
       @PathVariable String env, @PathVariable("clusterName") String clusterName,
       @PathVariable("namespaceName") String namespaceName,
@@ -246,6 +254,7 @@ public class ItemController {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @PutMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/revoke-items")
+  @HubAllowed("edit")
   public void revokeItems(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName) {
     configService.revokeItem(appId, Env.valueOf(env), clusterName, namespaceName,

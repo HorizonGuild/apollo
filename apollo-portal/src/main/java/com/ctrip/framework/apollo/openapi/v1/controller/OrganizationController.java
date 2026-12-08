@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.openapi.api.OrganizationManagementApi;
 import com.ctrip.framework.apollo.openapi.model.OpenOrganizationDto;
 import com.ctrip.framework.apollo.openapi.server.service.OrganizationOpenApiService;
@@ -41,6 +42,7 @@ public class OrganizationController implements OrganizationManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenOrganizationDto>> getOrganization() {
     requireMetadataReadPermissionForUserToken();
     return ResponseEntity.ok(organizationOpenApiService.getOrganizations());

@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.portal.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.dto.AppNamespaceDTO;
@@ -116,6 +117,7 @@ public class NamespaceController {
   }
 
   @GetMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces")
+  @HubAllowed("view")
   public List<NamespaceBO> findNamespaces(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName) {
 
@@ -133,6 +135,7 @@ public class NamespaceController {
   }
 
   @GetMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName:.+}")
+  @HubAllowed("view")
   public NamespaceBO findNamespace(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName) {
 

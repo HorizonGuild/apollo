@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.openapi.api.EnvironmentManagementApi;
 import com.ctrip.framework.apollo.openapi.server.service.EnvOpenApiService;
 import com.ctrip.framework.apollo.portal.component.UnifiedPermissionValidator;
@@ -40,6 +41,7 @@ public class EnvController implements EnvironmentManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<String>> getEnvs() {
     requireMetadataReadPermissionForUserToken();
     return ResponseEntity.ok(envOpenApiService.getEnvs());

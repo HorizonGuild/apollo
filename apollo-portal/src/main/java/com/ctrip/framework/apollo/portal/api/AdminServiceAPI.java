@@ -54,6 +54,10 @@ public class AdminServiceAPI {
 
   @Service
   public static class AppAPI extends API {
+    public AppDTO[] listApps(Env env, int page, int size) {
+      return restTemplate.get(env, "/apps?page={page}&size={size}&sort=id,asc",
+          AppDTO[].class, page, size);
+    }
 
     public AppDTO loadApp(Env env, String appId) {
       return restTemplate.get(env, "apps/{appId}", AppDTO.class, appId);

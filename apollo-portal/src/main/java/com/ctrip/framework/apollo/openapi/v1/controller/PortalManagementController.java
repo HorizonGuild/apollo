@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.audit.ApolloAuditProperties;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
@@ -322,6 +323,7 @@ public class PortalManagementController implements PortalManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<Object>> findCommits(String appId, String env, String clusterName,
       String namespaceName, String key, Integer page, Integer size) {
     requirePortalUserRequest();
@@ -339,6 +341,7 @@ public class PortalManagementController implements PortalManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<Object> getPageSettings() {
     requirePortalUserRequest();
     PageSetting setting = new PageSetting();
@@ -496,6 +499,7 @@ public class PortalManagementController implements PortalManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<Object>> findReleaseHistoriesByNamespace(String appId, String env,
       String clusterName, String namespaceName, Integer page, Integer size) {
     requirePortalUserRequest();

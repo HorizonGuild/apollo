@@ -218,7 +218,9 @@ public class AuthConfiguration {
       http.addFilterBefore(userTokenAuthenticationFilter,
           UsernamePasswordAuthenticationFilter.class);
       http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
-          .requestMatchers(BY_PASS_URLS).permitAll().anyRequest().hasAnyRole(USER_ROLE));
+          .requestMatchers("/internal/devops-hub/catalog", "/auth/hub/start", "/auth/hub/callback",
+              "/auth/hub/session", "/auth/hub/logout", "/auth/hub/available").permitAll()
+          .requestMatchers(BY_PASS_URLS).permitAll().anyRequest().hasAnyRole(USER_ROLE, "HUB_PORTAL"));
       http.formLogin(formLogin -> formLogin.loginPage("/signin").defaultSuccessUrl("/", true)
           .permitAll().failureUrl("/signin?#/error"));
       http.httpBasic(Customizer.withDefaults());

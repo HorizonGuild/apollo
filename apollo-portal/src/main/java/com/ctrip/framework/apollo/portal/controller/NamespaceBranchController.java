@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.portal.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.dto.GrayReleaseRuleDTO;
@@ -72,6 +73,7 @@ public class NamespaceBranchController {
   }
 
   @GetMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/branches")
+  @HubAllowed("view")
   public NamespaceBO findBranch(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName) {
     NamespaceBO namespaceBO =
@@ -90,6 +92,7 @@ public class NamespaceBranchController {
   @PostMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/branches")
   @ApolloAuditLog(type = OpType.CREATE, name = "NamespaceBranch.create")
+  @HubAllowed("edit")
   public NamespaceDTO createBranch(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName) {
 
@@ -100,6 +103,7 @@ public class NamespaceBranchController {
   @DeleteMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/branches/{branchName}")
   @ApolloAuditLog(type = OpType.DELETE, name = "NamespaceBranch.delete")
+  @HubAllowed("view")
   public void deleteBranch(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @PathVariable String branchName) {
@@ -131,6 +135,7 @@ public class NamespaceBranchController {
   @PostMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/branches/{branchName}/merge")
   @ApolloAuditLog(type = OpType.UPDATE, name = "NamespaceBranch.merge")
+  @HubAllowed("publish")
   public ReleaseDTO merge(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @PathVariable String branchName,
@@ -157,6 +162,7 @@ public class NamespaceBranchController {
 
   @GetMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/branches/{branchName}/rules")
+  @HubAllowed("view")
   public GrayReleaseRuleDTO getBranchGrayRules(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @PathVariable String branchName) {
@@ -176,6 +182,7 @@ public class NamespaceBranchController {
   @PutMapping(
       value = "/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/branches/{branchName}/rules")
   @ApolloAuditLog(type = OpType.UPDATE, name = "NamespaceBranch.updateBranchRules")
+  @HubAllowed("publish")
   public void updateBranchRules(@PathVariable String appId, @PathVariable String env,
       @PathVariable String clusterName, @PathVariable String namespaceName,
       @PathVariable String branchName, @RequestBody GrayReleaseRuleDTO rules) {

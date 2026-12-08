@@ -17,6 +17,8 @@
 package com.ctrip.framework.apollo.portal.controller;
 
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.dto.AppDTO;
@@ -98,7 +100,16 @@ public class AppController {
   }
 
   @GetMapping
+  @HubAllowed("view")
   public List<App> findApps(@RequestParam(value = "appIds", required = false) String appIds) {
+    if (HubRequestAccess.isManaged()) {
+      Set<String> requested = Strings.isNullOrEmpty(appIds)
+          ? Collections.emptySet() : Sets.newHashSet(appIds.split(","));
+      return appService.findAll().stream()
+          .filter(app -> requested.isEmpty() || requested.contains(app.getAppId()))
+          .filter(app -> HubRequestAccess.allowsAnyEnvironment(app.getAppId()))
+          .collect(java.util.stream.Collectors.toList());
+    }
     if (Strings.isNullOrEmpty(appIds)) {
       return appService.findAll();
     }
@@ -106,7 +117,12 @@ public class AppController {
   }
 
   @GetMapping("/by-self")
+  @HubAllowed("view")
   public List<App> findAppsBySelf(Pageable page) {
+    if (HubRequestAccess.isManaged()) {
+      return findApps(null).stream().skip(page.getOffset()).limit(page.getPageSize())
+          .collect(java.util.stream.Collectors.toList());
+    }
     UserInfo loginUser = userInfoHolder.getUser();
     String userId = loginUser.getUserId();
 
@@ -151,11 +167,15 @@ public class AppController {
   }
 
   @GetMapping("/{appId}/navtree")
+  @HubAllowed("view")
   public MultiResponseEntity<EnvClusterInfo> nav(@PathVariable String appId) {
 
     MultiResponseEntity<EnvClusterInfo> response = MultiResponseEntity.ok();
     List<Env> envs = portalSettings.getActiveEnvs();
     for (Env env : envs) {
+      if (HubRequestAccess.isManaged() && !HubRequestAccess.allows(appId, env.getName(), "view")) {
+        continue;
+      }
       try {
         response.addResponseEntity(RichResponseEntity.ok(appService.createEnvNavNode(env, appId)));
       } catch (Exception e) {
@@ -185,6 +205,7 @@ public class AppController {
   }
 
   @GetMapping("/{appId:.+}")
+  @HubAllowed("view")
   public AppDTO load(@PathVariable String appId) {
     App app = appService.load(appId);
     AppDTO appDto = BeanUtils.transform(AppDTO.class, app);

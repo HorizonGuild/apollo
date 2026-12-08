@@ -17,6 +17,7 @@
 package com.ctrip.framework.apollo.portal.controller;
 
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.portal.component.UnifiedPermissionValidator;
 import com.ctrip.framework.apollo.portal.environment.Env;
 import com.ctrip.framework.apollo.portal.entity.bo.ReleaseHistoryBO;
@@ -47,6 +48,7 @@ public class ReleaseHistoryController {
   }
 
   @GetMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/namespaces/{namespaceName}/releases/histories")
+  @HubAllowed("view")
   public List<ReleaseHistoryBO> findReleaseHistoriesByNamespace(@PathVariable String appId,
       @PathVariable String env, @PathVariable String clusterName,
       @PathVariable String namespaceName,

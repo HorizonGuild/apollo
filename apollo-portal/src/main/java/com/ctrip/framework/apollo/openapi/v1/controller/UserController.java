@@ -16,6 +16,8 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
 import com.ctrip.framework.apollo.common.exception.BadRequestException;
 import com.ctrip.framework.apollo.core.utils.StringUtils;
 import com.ctrip.framework.apollo.openapi.api.UserManagementApi;
@@ -62,8 +64,15 @@ public class UserController implements UserManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenUserInfoDTO> getCurrentUser() {
     requirePortalUserRequest();
+    if (HubRequestAccess.isManaged()) {
+      var access = HubRequestAccess.currentAccess();
+      return ResponseEntity.ok(new OpenUserInfoDTO()
+          .userId(access.path("username").asText())
+          .name(access.path("display_name").asText()));
+    }
     return ResponseEntity.ok(OpenApiModelConverters.fromUserInfo(userInfoHolder.getUser()));
   }
 

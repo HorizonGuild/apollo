@@ -16,6 +16,8 @@
  */
 package com.ctrip.framework.apollo.portal.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.common.exception.BadRequestException;
@@ -94,10 +96,16 @@ public class PermissionController {
     return ResponseEntity.ok().build();
   }
 
+  @HubAllowed
   @GetMapping("/apps/{appId}/permissions/{permissionType}")
   public ResponseEntity<PermissionCondition> hasPermission(@PathVariable String appId,
       @PathVariable String permissionType) {
     PermissionCondition permissionCondition = new PermissionCondition();
+    if (HubRequestAccess.isManaged()) {
+      permissionCondition.setHasPermission(HubRequestAccess.isSystemAdmin());
+      return ResponseEntity.ok().body(permissionCondition);
+    }
+
 
     permissionCondition.setHasPermission(rolePermissionService
         .userHasPermission(userInfoHolder.getUser().getUserId(), permissionType, appId));
@@ -105,10 +113,16 @@ public class PermissionController {
     return ResponseEntity.ok().body(permissionCondition);
   }
 
+  @HubAllowed
   @GetMapping("/apps/{appId}/namespaces/{namespaceName}/permissions/{permissionType}")
   public ResponseEntity<PermissionCondition> hasPermission(@PathVariable String appId,
       @PathVariable String namespaceName, @PathVariable String permissionType) {
     PermissionCondition permissionCondition = new PermissionCondition();
+    if (HubRequestAccess.isManaged()) {
+      permissionCondition.setHasPermission(HubRequestAccess.isSystemAdmin());
+      return ResponseEntity.ok().body(permissionCondition);
+    }
+
 
     permissionCondition.setHasPermission(
         rolePermissionService.userHasPermission(userInfoHolder.getUser().getUserId(),
@@ -117,12 +131,19 @@ public class PermissionController {
     return ResponseEntity.ok().body(permissionCondition);
   }
 
+  @HubAllowed
   @GetMapping("/apps/{appId}/envs/{env}/namespaces/{namespaceName}/permissions/{permissionType}")
   public ResponseEntity<PermissionCondition> hasPermission(@PathVariable String appId,
       @PathVariable String env, @PathVariable String namespaceName,
       @PathVariable String permissionType) {
     String normalizedEnv = normalizeEnv(env);
     PermissionCondition permissionCondition = new PermissionCondition();
+    if (HubRequestAccess.isManaged()) {
+      permissionCondition.setHasPermission(("ModifyNamespace".equals(permissionType) && HubRequestAccess.allows(appId, env, "edit"))
+          || ("ReleaseNamespace".equals(permissionType) && HubRequestAccess.allows(appId, env, "publish")));
+      return ResponseEntity.ok().body(permissionCondition);
+    }
+
 
     permissionCondition.setHasPermission(
         rolePermissionService.userHasPermission(userInfoHolder.getUser().getUserId(),
@@ -131,12 +152,19 @@ public class PermissionController {
     return ResponseEntity.ok().body(permissionCondition);
   }
 
+  @HubAllowed
   @GetMapping("/apps/{appId}/envs/{env}/clusters/{clusterName}/ns_permissions/{permissionType}")
   public ResponseEntity<PermissionCondition> hasClusterNamespacePermission(
       @PathVariable String appId, @PathVariable String env, @PathVariable String clusterName,
       @PathVariable String permissionType) {
     String normalizedEnv = normalizeEnv(env);
     PermissionCondition permissionCondition = new PermissionCondition();
+    if (HubRequestAccess.isManaged()) {
+      permissionCondition.setHasPermission(("ModifyNamespace".equals(permissionType) && HubRequestAccess.allows(appId, env, "edit"))
+          || ("ReleaseNamespace".equals(permissionType) && HubRequestAccess.allows(appId, env, "publish")));
+      return ResponseEntity.ok().body(permissionCondition);
+    }
+
 
     permissionCondition.setHasPermission(
         rolePermissionService.userHasPermission(userInfoHolder.getUser().getUserId(),
@@ -145,9 +173,15 @@ public class PermissionController {
     return ResponseEntity.ok().body(permissionCondition);
   }
 
+  @HubAllowed
   @GetMapping("/permissions/root")
   public ResponseEntity<PermissionCondition> hasRootPermission() {
     PermissionCondition permissionCondition = new PermissionCondition();
+    if (HubRequestAccess.isManaged()) {
+      permissionCondition.setHasPermission(HubRequestAccess.isSystemAdmin());
+      return ResponseEntity.ok().body(permissionCondition);
+    }
+
 
     permissionCondition
         .setHasPermission(rolePermissionService.isSuperAdmin(userInfoHolder.getUser().getUserId()));
@@ -440,6 +474,7 @@ public class PermissionController {
         .map(UserInfo::getUserId).collect(Collectors.toList());
   }
 
+  @HubAllowed
   @GetMapping("/system/role/createApplication/{userId}")
   public JsonObject hasCreateApplicationPermission(@PathVariable String userId) {
     JsonObject rs = new JsonObject();

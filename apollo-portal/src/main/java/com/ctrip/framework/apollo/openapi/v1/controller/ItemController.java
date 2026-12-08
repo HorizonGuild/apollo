@@ -16,6 +16,7 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import static com.ctrip.framework.apollo.common.utils.RequestPrecondition.checkModel;
 
 import com.ctrip.framework.apollo.common.exception.BadRequestException;
@@ -73,6 +74,7 @@ public class ItemController implements ItemManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenItemDTO> getItem(String appId, String env, String clusterName,
       String namespaceName, String key) {
     if (shouldHideConfigToPortalUser(appId, env, clusterName, namespaceName)) {
@@ -84,6 +86,7 @@ public class ItemController implements ItemManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenItemDTO> getItemByEncodedKey(String appId, String env,
       String clusterName, String namespaceName, String key) {
     return getItem(appId, env, clusterName, namespaceName, decodeBase64(key));
@@ -92,6 +95,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<OpenItemDTO> createItem(String appId, String env, String clusterName,
       String namespaceName, OpenItemDTO item, String operator) {
     RequestPrecondition.checkArguments(item != null, "item payload can not be empty");
@@ -112,6 +116,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> updateItem(String appId, String env, String clusterName,
       String namespaceName, String key, Boolean createIfNotExists, OpenItemDTO item,
       String operator) {
@@ -123,6 +128,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> updateItemByEncodedKey(String appId, String env, String clusterName,
       String namespaceName, String key, Boolean createIfNotExists, OpenItemDTO item,
       String operator) {
@@ -134,6 +140,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> deleteItem(String appId, String env, String clusterName,
       String namespaceName, String key, String operator) {
     String resolvedOperator = resolveOperator(operator, null);
@@ -145,12 +152,14 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> deleteItemByEncodedKey(String appId, String env, String clusterName,
       String namespaceName, String key, String operator) {
     return deleteItem(appId, env, clusterName, namespaceName, decodeBase64(key), operator);
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenItemPageDTO> findItemsByNamespace(String appId, String env,
       String clusterName, String namespaceName, Integer page, Integer size) {
     int resolvedPage = page == null ? DEFAULT_PAGE : page;
@@ -164,6 +173,7 @@ public class ItemController implements ItemManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<List<OpenItemDTO>> findBranchItems(String appId, String env,
       String clusterName, String namespaceName, String branchName) {
     if (shouldHideConfigToPortalUser(appId, env, branchName, namespaceName)) {
@@ -177,6 +187,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> batchUpdateItemsByText(String appId, String env, String clusterName,
       String namespaceName, OpenNamespaceTextModel model, String operator) {
     RequestPrecondition.checkArguments(model != null, "namespace text payload can not be empty");
@@ -217,6 +228,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> syntaxCheck(String appId, String env, String clusterName,
       String namespaceName, OpenNamespaceTextModel model) {
     RequestPrecondition.checkArguments(model != null, "namespace text payload can not be empty");
@@ -228,6 +240,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> revertItems(String appId, String env, String clusterName,
       String namespaceName, String operator) {
     String resolvedOperator = resolveOperator(operator, null);
@@ -238,6 +251,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> batchCreateItems(String appId, String env, String clusterName,
       String namespaceName, List<OpenItemDTO> items, String operator) {
     checkItemList(items);
@@ -259,6 +273,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> batchUpdateItems(String appId, String env, String clusterName,
       String namespaceName, List<OpenItemDTO> items, String operator) {
     checkItemList(items);
@@ -280,6 +295,7 @@ public class ItemController implements ItemManagementApi {
   @PreAuthorize(
       value = "@unifiedPermissionValidator.hasModifyNamespacePermission(#appId, #env, #clusterName, #namespaceName)")
   @Override
+  @HubAllowed("edit")
   public ResponseEntity<Void> batchDeleteItems(String appId, String env, String clusterName,
       String namespaceName, List<String> keys, String operator) {
     RequestPrecondition.checkArguments(keys != null && !keys.isEmpty(), "keys can not be empty");

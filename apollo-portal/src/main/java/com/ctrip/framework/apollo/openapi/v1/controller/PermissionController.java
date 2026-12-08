@@ -16,6 +16,8 @@
  */
 package com.ctrip.framework.apollo.openapi.v1.controller;
 
+import com.ctrip.framework.apollo.portal.component.HubAllowed;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
 import com.ctrip.framework.apollo.audit.annotation.ApolloAuditLog;
 import com.ctrip.framework.apollo.audit.annotation.OpType;
 import com.ctrip.framework.apollo.openapi.api.PermissionManagementApi;
@@ -161,6 +163,7 @@ public class PermissionController implements PermissionManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenPermissionConditionDTO> hasAppPermission(String appId,
       String permissionType, String userId) {
     requireAppRoleReadPermission(appId);
@@ -169,28 +172,55 @@ public class PermissionController implements PermissionManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenPermissionConditionDTO> hasClusterNamespacePermission(String appId,
       String env, String clusterName, String permissionType, String userId) {
+    if (HubRequestAccess.isManaged()) {
+      String operation = switch (permissionType) {
+        case "ModifyNamespace" -> "edit";
+        case "ReleaseNamespace" -> "publish";
+        default -> null;
+      };
+      return ResponseEntity.ok(new OpenPermissionConditionDTO().hasPermission(
+          HubRequestAccess.isSystemAdmin()
+              || (operation != null && HubRequestAccess.allows(appId, env, operation))));
+    }
     requireAppRoleReadPermission(appId, env, clusterName, null);
     return ResponseEntity.ok(permissionOpenApiService.hasClusterNamespacePermission(appId, env,
         clusterName, permissionType, userId));
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<Map<String, Boolean>> hasCreateApplicationPermission(String userId) {
+    if (HubRequestAccess.isManaged()) {
+      return ResponseEntity.ok(Map.of("hasCreateApplicationPermission", HubRequestAccess.isSystemAdmin()));
+    }
     requireSystemRoleReadPermission();
     return ResponseEntity.ok(permissionOpenApiService.hasCreateApplicationPermission(userId));
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenPermissionConditionDTO> hasEnvNamespacePermission(String appId,
       String env, String namespaceName, String permissionType, String userId) {
+    if (HubRequestAccess.isManaged()) {
+      String operation = switch (permissionType) {
+        case "ModifyNamespace" -> "edit";
+        case "ReleaseNamespace" -> "publish";
+        default -> null;
+      };
+      return ResponseEntity.ok(new OpenPermissionConditionDTO().hasPermission(
+          HubRequestAccess.isSystemAdmin()
+              || (operation != null && HubRequestAccess.allows(appId, env, operation))));
+    }
     requireAppRoleReadPermission(appId, env, null, namespaceName);
     return ResponseEntity.ok(permissionOpenApiService.hasEnvNamespacePermission(appId, env,
         namespaceName, permissionType, userId));
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenPermissionConditionDTO> hasNamespacePermission(String appId,
       String namespaceName, String permissionType, String userId) {
     requireAppRoleReadPermission(appId, null, null, namespaceName);
@@ -199,7 +229,11 @@ public class PermissionController implements PermissionManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<OpenPermissionConditionDTO> hasRootPermission(String userId) {
+    if (HubRequestAccess.isManaged()) {
+      return ResponseEntity.ok(new OpenPermissionConditionDTO().hasPermission(HubRequestAccess.isSystemAdmin()));
+    }
     requireSystemRoleReadPermission();
     return ResponseEntity.ok(permissionOpenApiService.hasRootPermission(userId));
   }
@@ -225,6 +259,7 @@ public class PermissionController implements PermissionManagementApi {
   }
 
   @Override
+  @HubAllowed("view")
   public ResponseEntity<Map<String, Boolean>> isManageAppMasterPermissionEnabled() {
     requireSystemRoleReadPermission();
     return ResponseEntity.ok(permissionOpenApiService.isManageAppMasterPermissionEnabled());
