@@ -69,7 +69,7 @@ public class UserController implements UserManagementApi {
     requirePortalUserRequest();
     if (HubRequestAccess.isManaged()) {
       var access = HubRequestAccess.currentAccess();
-      return ResponseEntity.ok(new OpenUserInfoDTO()
+      return ResponseEntity.ok().header("X-Apollo-Hub-Managed", "true").body(new OpenUserInfoDTO()
           .userId(access.path("username").asText())
           .name(access.path("display_name").asText()));
     }

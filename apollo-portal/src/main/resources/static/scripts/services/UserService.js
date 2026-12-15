@@ -39,8 +39,9 @@ appService.service('UserService', ['$resource', '$q', 'AppUtil', function ($reso
             var finished = false;
             var d = $q.defer();
             user_resource.load_user({},
-                                    function (result) {
+                                    function (result, headers) {
                                         finished = true;
+                                        result.hubManaged = headers('X-Apollo-Hub-Managed') === 'true';
                                         d.resolve(result);
                                     },
                                     function (result) {
