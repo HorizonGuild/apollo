@@ -42,7 +42,7 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
 
     $scope.namespace = {};
     $scope.historyPanel = {minWidth: 700};
-    $scope.historyList = {width: 780, minWidth: 320};
+    $scope.historyList = {width: 380, minWidth: 320};
     $scope.historyColumns = [
         {label: 'Config.History.Editor', width: 120, minWidth: 80},
         {label: 'Config.History.Publisher', width: 120, minWidth: 80},

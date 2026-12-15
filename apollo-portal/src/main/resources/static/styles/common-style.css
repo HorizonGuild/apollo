@@ -677,7 +677,7 @@ table th {
 
 .release-history .release-history-container {
     display: grid;
-    grid-template-columns: min(632px, calc(100% - 292px)) 12px minmax(0, 1fr);
+    grid-template-columns: min(380px, calc(100% - 292px)) 12px minmax(0, 1fr);
     padding: 0;
 }
 
