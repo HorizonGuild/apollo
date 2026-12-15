@@ -44,8 +44,8 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
     $scope.historyPanel = {minWidth: 700};
     $scope.historyList = {width: 780, minWidth: 320};
     $scope.historyColumns = [
-        {label: 'Config.History.Editor', width: 320, minWidth: 168},
-        {label: 'Config.History.Publisher', width: 320, minWidth: 168},
+        {label: 'Config.History.Editor', width: 120, minWidth: 80},
+        {label: 'Config.History.Publisher', width: 120, minWidth: 80},
         {label: 'Common.Operation', width: 138, minWidth: 92},
         {label: 'ApolloAuditLog.HappenedTime', width: 174, minWidth: 118}
     ];
