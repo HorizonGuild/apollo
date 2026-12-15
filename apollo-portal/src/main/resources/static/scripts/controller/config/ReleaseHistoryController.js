@@ -31,7 +31,9 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
         releaseId: params.releaseId,
         releaseHistoryId: params.releaseHistoryId
     };
-    var PAGE_SIZE = 10;
+    var PAGE_SIZE = 7;
+    var activeRange = {};
+    var queryVersion = 0;
     var CONFIG_VIEW_TYPE = {
         DIFF: 'diff',
         ALL: 'all'
@@ -39,6 +41,28 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
     var selectedReleaseId = -1;
 
     $scope.namespace = {};
+    $scope.historyListWidth = 38;
+    $scope.dateFilter = {};
+    $scope.queryHistory = function () {
+        activeRange = angular.copy($scope.dateFilter);
+        queryVersion++;
+        $scope.page = 0;
+        $scope.releaseHistories = [];
+        $scope.history = null;
+        $scope.selectedReleaseHistory = 0;
+        selectedReleaseId = -1;
+        $scope.hasLoadAll = false;
+        $scope.historyLoading = false;
+        findReleaseHistory();
+    };
+    $scope.setRecentDateRange = function (days) {
+        $scope.dateFilter = AppUtil.recentDateRange(days);
+        $scope.queryHistory();
+    };
+    $scope.resetDateRange = function () {
+        $scope.dateFilter = {};
+        $scope.queryHistory();
+    };
     $scope.page = 0;
     $scope.releaseHistories = [];
     $scope.hasLoadAll = false;
@@ -77,15 +101,21 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
     }
 
     function findReleaseHistory() {
-        if ($scope.hasLoadAll) {
+        if ($scope.hasLoadAll || $scope.historyLoading) {
             return;
         }
+        var version = queryVersion;
+        $scope.historyLoading = true;
         ReleaseHistoryService.findReleaseHistoryByNamespace($scope.pageContext.appId,
             $scope.pageContext.env,
             $scope.pageContext.clusterName,
             $scope.pageContext.namespaceName,
-            $scope.page, PAGE_SIZE)
+            $scope.page, PAGE_SIZE, activeRange.start, activeRange.end)
             .then(function (result) {
+                if (version !== queryVersion) {
+                    return;
+                }
+                $scope.historyLoading = false;
                 if ($scope.page == 0) {
                     $(".release-history").removeClass('hidden');
                 }
@@ -94,7 +124,7 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
                     $scope.hasLoadAll = true;
                 }
 
-                if (result.length == 0) {
+                if (!result || result.length === 0) {
                     return;
                 }
 
@@ -120,6 +150,11 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
                 $scope.page = $scope.page + 1;
 
             }, function (result) {
+                if (version !== queryVersion) {
+                    return;
+                }
+                $scope.historyLoading = false;
+                $(".release-history").removeClass('hidden');
                 AppUtil.showErrorMsg(result, $translate.instant('Config.History.LoadingHistoryError'));
             });
     }

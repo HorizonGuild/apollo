@@ -52,7 +52,7 @@ public class ReleaseHistoryControllerTest {
         "application")).thenReturn(true);
 
     List<ReleaseHistoryBO> result = releaseHistoryController.findReleaseHistoriesByNamespace(
-        "SampleApp", "DEV", "default", "application", 0, 10);
+        "SampleApp", "DEV", "default", "application", 0, 10, null, null);
 
     assertTrue(result.isEmpty());
     verify(releaseHistoryService, never())
@@ -69,10 +69,20 @@ public class ReleaseHistoryControllerTest {
         "application", 1, 20)).thenReturn(expected);
 
     List<ReleaseHistoryBO> result = releaseHistoryController
-        .findReleaseHistoriesByNamespace("SampleApp", "DEV", "default", "application", 1, 20);
+        .findReleaseHistoriesByNamespace("SampleApp", "DEV", "default", "application", 1, 20,
+            null, null);
 
     assertSame(expected, result);
     verify(releaseHistoryService).findNamespaceReleaseHistory("SampleApp", Env.DEV, "default",
         "application", 1, 20);
   }
+  @Test
+  public void delegatesTheDateRangeAlongWithTheRequestedPage() {
+    releaseHistoryController.findReleaseHistoriesByNamespace("SampleApp", "DEV", "default",
+        "application", 1, 7, 10L, 20L);
+
+    verify(releaseHistoryService).findNamespaceReleaseHistory("SampleApp", Env.DEV, "default",
+        "application", 1, 7, 10L, 20L);
+  }
+
 }

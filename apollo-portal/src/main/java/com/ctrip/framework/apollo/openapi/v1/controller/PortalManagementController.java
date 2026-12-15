@@ -86,8 +86,10 @@ import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -964,8 +966,9 @@ public class PortalManagementController implements PortalManagementApi {
       return null;
     }
     try {
-      return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S").parse(value);
-    } catch (ParseException e) {
+      return value.indexOf('T') >= 0 ? Date.from(Instant.parse(value))
+          : new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S").parse(value);
+    } catch (ParseException | DateTimeParseException e) {
       throw new BadRequestException("Invalid audit date format: %s", value);
     }
   }

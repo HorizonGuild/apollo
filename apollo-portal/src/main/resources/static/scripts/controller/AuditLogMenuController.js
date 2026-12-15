@@ -27,9 +27,15 @@ function auditLogMenuController($scope, $window, $translate, $document, toastr, 
     $scope.goToTraceDetailsPage = goToTraceDetailsPage;
     $scope.searchByOpNameAndDate = searchByOpNameAndDate;
     $scope.getMoreAuditLogs = getMoreAuditLogs;
+    $scope.setRecentDateRange = function (days) {
+        var range = AppUtil.recentDateRange(days);
+        searchByOpNameAndDate($scope.opName, range.start, range.end);
+    };
 
     $scope.page = 0;
     var PAGE_SIZE = 10;
+    var queryVersion = 0;
+    var activeOpName = '';
 
     $scope.opName = '';
     $scope.startDate = null;
@@ -66,7 +72,11 @@ function auditLogMenuController($scope, $window, $translate, $document, toastr, 
     }
 
     function initSearchingMenu() {
+        var version = queryVersion;
         AuditLogService.find_all_logs($scope.page, PAGE_SIZE).then(function (result) {
+            if (version !== queryVersion) {
+                return;
+            }
             if (!result || result.length < PAGE_SIZE) {
                 $scope.hasLoadAll = true;
             }
@@ -78,60 +88,54 @@ function auditLogMenuController($scope, $window, $translate, $document, toastr, 
     }
 
     function searchByOpNameAndDate(opName, startDate, endDate) {
-        $scope.startDateFmt = startDate ? new Date(startDate).Format("yyyy-MM-dd hh:mm:ss.S") : null;
-        $scope.endDateFmt = endDate ? new Date(endDate).Format("yyyy-MM-dd hh:mm:ss.S") : null;
+        if (startDate && endDate && new Date(startDate) > new Date(endDate)) {
+            return;
+        }
+        queryVersion++;
+        $scope.startDateFmt = startDate ? new Date(startDate).toISOString() : null;
+        $scope.endDateFmt = endDate ? new Date(endDate).toISOString() : null;
         $scope.auditLogList = [];
         $scope.page = 0;
         $scope.hasLoadAll = false;
         $scope.opName = opName;
+        activeOpName = opName || '';
         $scope.startDate = startDate;
         $scope.endDate = endDate;
-        AuditLogService.find_logs_by_opName(
-            $scope.opName,
-            $scope.startDateFmt,
-            $scope.endDateFmt,
-            $scope.page,
-            PAGE_SIZE
-        ).then(function (result) {
-            if (!result || result.length < PAGE_SIZE) {
-                $scope.hasLoadAll = true;
-            }
-            if (result.length === 0) {
-                return;
-            }
-            $scope.auditLogList = $scope.auditLogList.concat(result);
-        });
+        $scope.auditLoading = false;
+        loadAuditPage(true);
     }
 
     function getMoreAuditLogs() {
-        $scope.page = $scope.page + 1;
-        if ($scope.opName === '') {
-            AuditLogService.find_all_logs($scope.page, PAGE_SIZE).then(function (result) {
-                if (!result || result.length < PAGE_SIZE) {
-                    $scope.hasLoadAll = true;
-                }
-                if (result.length === 0) {
-                    return;
-                }
-                $scope.auditLogList = $scope.auditLogList.concat(result);
-            });
-        } else {
-            AuditLogService.find_logs_by_opName(
-                $scope.opName,
-                $scope.startDateFmt,
-                $scope.endDateFmt,
-                $scope.page,
-                PAGE_SIZE
-            ).then(function (result) {
-                if (!result || result.length < PAGE_SIZE) {
-                    $scope.hasLoadAll = true;
-                }
-                if (result.length === 0) {
-                    return;
-                }
-                $scope.auditLogList = $scope.auditLogList.concat(result);
-            });
+        if (!$scope.auditLoading && !$scope.hasLoadAll) {
+            $scope.page++;
+            loadAuditPage(false);
         }
+    }
+
+    function loadAuditPage(forceFilter) {
+        var version = queryVersion;
+        $scope.auditLoading = true;
+        var query = forceFilter || activeOpName || $scope.startDateFmt || $scope.endDateFmt
+            ? AuditLogService.find_logs_by_opName(activeOpName, $scope.startDateFmt,
+                $scope.endDateFmt, $scope.page, PAGE_SIZE)
+            : AuditLogService.find_all_logs($scope.page, PAGE_SIZE);
+        query.then(function (result) {
+            if (version !== queryVersion) {
+                return;
+            }
+            $scope.auditLoading = false;
+            $scope.hasLoadAll = !result || result.length < PAGE_SIZE;
+            $scope.auditLogList = $scope.auditLogList.concat(result || []);
+        }, function (error) {
+            if (version !== queryVersion) {
+                return;
+            }
+            $scope.auditLoading = false;
+            if ($scope.page > 0) {
+                $scope.page--;
+            }
+            AppUtil.showErrorMsg(error);
+        });
     }
 
     function searchAuditLogs(query) {

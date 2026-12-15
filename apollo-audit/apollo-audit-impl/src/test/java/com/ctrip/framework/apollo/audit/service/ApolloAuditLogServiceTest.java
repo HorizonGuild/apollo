@@ -96,6 +96,14 @@ class ApolloAuditLogServiceTest {
   }
 
   @Test
+  void filtersAllOperationsByDateWhenTheNameIsBlank() {
+    assertThat(service.findByOpNameAndTime("", date(2), date(4), 0, 2))
+        .extracting(ApolloAuditLog::getOpName).containsExactly("App.create", "App.update");
+    assertThat(service.findByOpNameAndTime("", date(2), date(4), 1, 2))
+        .extracting(ApolloAuditLog::getSpanId).containsExactly("minute-3", "minute-2");
+  }
+
+  @Test
   void ordersLogsWithTheSameTimestampByDescendingIdAcrossPages() {
     String opName = "Namespace.create";
     int pageSize = 10;

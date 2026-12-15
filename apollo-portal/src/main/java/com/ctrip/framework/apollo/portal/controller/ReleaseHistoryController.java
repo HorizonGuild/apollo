@@ -17,6 +17,7 @@
 package com.ctrip.framework.apollo.portal.controller;
 
 
+import com.ctrip.framework.apollo.common.exception.BadRequestException;
 import com.ctrip.framework.apollo.portal.component.HubAllowed;
 import com.ctrip.framework.apollo.portal.component.UnifiedPermissionValidator;
 import com.ctrip.framework.apollo.portal.environment.Env;
@@ -53,15 +54,24 @@ public class ReleaseHistoryController {
       @PathVariable String env, @PathVariable String clusterName,
       @PathVariable String namespaceName,
       @RequestParam(value = "page", defaultValue = "0") int page,
-      @RequestParam(value = "size", defaultValue = "10") int size) {
+      @RequestParam(value = "size", defaultValue = "10") int size,
+      @RequestParam(value = "startTime", required = false) Long startTime,
+      @RequestParam(value = "endTime", required = false) Long endTime) {
 
     if (unifiedPermissionValidator.shouldHideConfigToCurrentUser(appId, env, clusterName,
         namespaceName)) {
       return Collections.emptyList();
     }
 
+    if (startTime != null && endTime != null && startTime > endTime) {
+      throw new BadRequestException("Start time must be before or equal to end time");
+    }
+    if (startTime == null && endTime == null) {
+      return releaseHistoryService.findNamespaceReleaseHistory(appId, Env.valueOf(env), clusterName,
+          namespaceName, page, size);
+    }
     return releaseHistoryService.findNamespaceReleaseHistory(appId, Env.valueOf(env), clusterName,
-        namespaceName, page, size);
+        namespaceName, page, size, startTime, endTime);
   }
 
 }

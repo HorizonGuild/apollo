@@ -171,6 +171,16 @@ appUtil.service('AppUtil', ['toastr', '$window', '$q', '$translate', 'prefixLoca
             });
             return result;
         },
+        recentDateRange: function (days) {
+            var end = new Date();
+            var start = new Date(end);
+            if (days === 0) {
+                start.setHours(0, 0, 0, 0);
+            } else {
+                start.setDate(start.getDate() - days);
+            }
+            return {start: start, end: end};
+        },
         collectData: function (response) {
             var data = [];
             response.entities.forEach(function (entity) {

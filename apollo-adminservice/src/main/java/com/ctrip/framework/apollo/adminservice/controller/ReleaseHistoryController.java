@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -53,10 +54,16 @@ public class ReleaseHistoryController {
 
   @GetMapping("/apps/{appId}/clusters/{clusterName}/namespaces/{namespaceName}/releases/histories")
   public PageDTO<ReleaseHistoryDTO> findReleaseHistoriesByNamespace(@PathVariable String appId,
-      @PathVariable String clusterName, @PathVariable String namespaceName, Pageable pageable) {
+      @PathVariable String clusterName, @PathVariable String namespaceName, Pageable pageable,
+      @RequestParam(value = "startTime", required = false) Long startTime,
+      @RequestParam(value = "endTime", required = false) Long endTime) {
 
-    Page<ReleaseHistory> result = releaseHistoryService.findReleaseHistoriesByNamespace(appId,
-        clusterName, namespaceName, pageable);
+    Page<ReleaseHistory> result = startTime == null && endTime == null
+        ? releaseHistoryService.findReleaseHistoriesByNamespace(appId, clusterName, namespaceName,
+            pageable)
+        : releaseHistoryService.findReleaseHistoriesByNamespace(appId, clusterName, namespaceName,
+            startTime == null ? null : new Date(startTime),
+            endTime == null ? null : new Date(endTime), pageable);
     return transform2PageDTO(result, pageable);
   }
 

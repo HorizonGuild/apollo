@@ -1,4 +1,11 @@
 {
+  "Common.DateRange.QuickRanges": "快捷时间范围",
+  "Common.DateRange.Today": "当天",
+  "Common.DateRange.Last3Days": "最近 3 天",
+  "Common.DateRange.LastWeek": "最近一周",
+  "Common.DateRange.Clear": "清除",
+  "Config.History.ListWidth": "列表宽度",
+  "Config.History.UnknownOperator": "未知用户",
   "Login.DevOpsHub": "使用 DevOps Hub 登录",
   "Common.Title": "Apollo 配置中心",
   "Common.Nav.ShowNavBar": "显示导航栏",

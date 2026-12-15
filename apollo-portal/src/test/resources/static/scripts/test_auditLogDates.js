@@ -75,3 +75,13 @@ for (const cleared of [null, undefined, '']) {
         });
     }
 }
+
+test('a date-only search keeps its date range on subsequent pages', () => {
+    const { scope, requests, respond } = controller();
+    const from = '2026-09-26T00:00:00.000Z';
+    const to = '2026-09-26T15:16:00.000Z';
+    scope.searchByOpNameAndDate('', from, to);
+    respond(Array.from({ length: 10 }, (_, id) => ({ id })));
+    scope.getMoreAuditLogs();
+    assert.deepEqual(requests.at(-1), ['', from, to, 1, 10]);
+});

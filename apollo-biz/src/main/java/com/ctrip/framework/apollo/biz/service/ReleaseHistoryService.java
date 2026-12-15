@@ -38,11 +38,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -106,6 +109,27 @@ public class ReleaseHistoryService {
       String namespaceName, Pageable pageable) {
     return releaseHistoryRepository.findByAppIdAndClusterNameAndNamespaceNameOrderByIdDesc(appId,
         clusterName, namespaceName, pageable);
+  }
+
+  public Page<ReleaseHistory> findReleaseHistoriesByNamespace(String appId, String clusterName,
+      String namespaceName, Date startTime, Date endTime, Pageable pageable) {
+    Pageable sorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+        Sort.by(Sort.Direction.DESC, "dataChangeLastModifiedTime", "id"));
+    return releaseHistoryRepository.findAll((root, query, criteria) -> {
+      List<Predicate> bounds = new ArrayList<>();
+      bounds.add(criteria.equal(root.get("appId"), appId));
+      bounds.add(criteria.equal(root.get("clusterName"), clusterName));
+      bounds.add(criteria.equal(root.get("namespaceName"), namespaceName));
+      if (startTime != null) {
+        bounds.add(criteria.greaterThanOrEqualTo(root.<Date>get("dataChangeLastModifiedTime"),
+            startTime));
+      }
+      if (endTime != null) {
+        bounds.add(criteria.lessThanOrEqualTo(root.<Date>get("dataChangeLastModifiedTime"),
+            endTime));
+      }
+      return criteria.and(bounds.toArray(Predicate[]::new));
+    }, sorted);
   }
 
   public Page<ReleaseHistory> findByReleaseIdAndOperation(long releaseId, int operation,

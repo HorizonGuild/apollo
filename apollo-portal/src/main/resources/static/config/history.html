@@ -66,9 +66,40 @@
 
             </div>
 
-            <div class="release-history-container panel-body row"
+            <form name="releaseHistoryDateForm" class="release-history-filters panel-body"
+                  ng-show="!isConfigHidden" ng-submit="queryHistory()">
+                <div>
+                    <label for="history-start-date">{{'ApolloAuditLog.StartDate' | translate}}</label>
+                    <input id="history-start-date" class="form-control" type="datetime-local"
+                           ng-model="dateFilter.start">
+                </div>
+                <div>
+                    <label for="history-end-date">{{'ApolloAuditLog.EndDate' | translate}}</label>
+                    <input id="history-end-date" class="form-control" type="datetime-local"
+                           ng-model="dateFilter.end">
+                </div>
+                <div class="release-history-filter-actions">
+                    <button type="submit" class="btn btn-primary"
+                            ng-disabled="releaseHistoryDateForm.$invalid || (dateFilter.start && dateFilter.end && dateFilter.start > dateFilter.end)">
+                        {{'Common.Search' | translate}}
+                    </button>
+                    <button type="button" class="btn btn-default" ng-click="resetDateRange()">{{'Common.DateRange.Clear' | translate}}</button>
+                    <div class="btn-group" role="group" aria-label="{{'Common.DateRange.QuickRanges' | translate}}">
+                        <button type="button" class="btn btn-default" ng-click="setRecentDateRange(0)">{{'Common.DateRange.Today' | translate}}</button>
+                        <button type="button" class="btn btn-default" ng-click="setRecentDateRange(3)">{{'Common.DateRange.Last3Days' | translate}}</button>
+                        <button type="button" class="btn btn-default" ng-click="setRecentDateRange(7)">{{'Common.DateRange.LastWeek' | translate}}</button>
+                    </div>
+                </div>
+                <div class="release-history-width">
+                    <label for="history-list-width">{{'Config.History.ListWidth' | translate}}</label>
+                    <input id="history-list-width" type="range" min="28" max="58" ng-model="historyListWidth">
+                </div>
+            </form>
+
+            <div class="release-history-container panel-body"
+                ng-style="{gridTemplateColumns: 'minmax(300px, ' + historyListWidth + '%) minmax(0, 1fr)'}"
                 ng-show="!isConfigHidden && releaseHistories && releaseHistories.length > 0">
-                <div class="release-history-list col-md-3">
+                <div class="release-history-list">
 
                     <div class="media hover" ng-class="{'active': releaseHistory.id == selectedReleaseHistory}"
                         ng-repeat="releaseHistory in releaseHistories"
@@ -79,7 +110,7 @@
                                releaseHistory.operation == 4 || releaseHistory.operation == 7 || releaseHistory.operation == 8,
                                'release-operation-rollback': releaseHistory.operation == 1 || releaseHistory.operation == 6}">
                         </div>
-                        <h4 class="media-left text-center" ng-bind="releaseHistory.operatorDisplayName + '(' + releaseHistory.operator + ')'">
+                        <h4 class="media-left text-center" ng-bind="releaseHistory.operatorDisplayName && releaseHistory.operatorDisplayName !== releaseHistory.operator ? releaseHistory.operatorDisplayName + ' (' + releaseHistory.operator + ')' : (releaseHistory.operator || ('Config.History.UnknownOperator' | translate))">
                         </h4>
                         <div class="media-body">
 
@@ -102,7 +133,7 @@
                             <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 8">
                                 {{'Config.History.OperationType8' | translate }}</h5>
 
-                            <h6 class="col-md-5 text-right" ng-bind="releaseHistory.releaseTimeFormatted"></h6>
+                            <time class="history-timestamp" ng-bind="releaseHistory.releaseTime | date: 'yyyy-MM-dd HH:mm:ss'"></time>
                             <span class="label label-warning no-radius emergency-publish"
                                 ng-if="releaseHistory.operationContext.isEmergencyPublish">{{'Config.History.UrgentPublish' | translate }}</span>
                         </div>
@@ -116,7 +147,7 @@
                 </div>
 
                 <!--properties mode info-->
-                <div class="release-info col-md-9 panel panel-default no-radius" ng-show="!isTextNamespace">
+                <div class="release-info panel panel-default no-radius" ng-show="!isTextNamespace">
                     <div class="panel-heading">
 
                         <span ng-bind="history.releaseTitle"></span>
@@ -264,7 +295,7 @@
                 </div>
 
                 <!--text mode-->
-                <div class="release-info col-md-9"
+                <div class="release-info"
                     ng-show="isTextNamespace && history.changes && history.changes.length > 0">
                     <div class="panel-heading">
 
@@ -306,7 +337,7 @@
             <div class="panel-body" ng-show="isConfigHidden || !releaseHistories || releaseHistories.length == 0">
                 <h4 class="text-center empty-container" ng-show="isConfigHidden">
                     {{'Config.History.NoPermissionTips' | translate }}</h4>
-                <h4 class="text-center empty-container" ng-show="!isConfigHidden">
+                <h4 class="text-center empty-container" ng-show="!isConfigHidden && !historyLoading">
                     {{'Config.History.NoPublishHistory' | translate }}</h4>
             </div>
         </section>

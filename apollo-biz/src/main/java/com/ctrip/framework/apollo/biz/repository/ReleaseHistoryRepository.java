@@ -22,6 +22,7 @@ import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -30,7 +31,7 @@ import org.springframework.data.repository.query.Param;
  * @author Jason Song(song_s@ctrip.com)
  */
 public interface ReleaseHistoryRepository extends JpaRepository<ReleaseHistory, Long>,
-    ReleaseHistoryRepositoryCleanup {
+    JpaSpecificationExecutor<ReleaseHistory>, ReleaseHistoryRepositoryCleanup {
   Page<ReleaseHistory> findByAppIdAndClusterNameAndNamespaceNameOrderByIdDesc(String appId,
       String clusterName, String namespaceName, Pageable pageable);
 

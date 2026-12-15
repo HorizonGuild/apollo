@@ -23,6 +23,9 @@ import com.ctrip.framework.apollo.common.dto.ReleaseHistoryDTO;
 import com.ctrip.framework.apollo.common.entity.EntityPair;
 import com.ctrip.framework.apollo.common.utils.BeanUtils;
 import com.ctrip.framework.apollo.portal.api.AdminServiceAPI.ReleaseHistoryAPI;
+import com.ctrip.framework.apollo.portal.api.HubSessionClient;
+import com.ctrip.framework.apollo.portal.component.HubRequestAccess;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ctrip.framework.apollo.portal.enricher.adapter.BaseDtoUserInfoEnrichedAdapter;
 import com.ctrip.framework.apollo.portal.environment.Env;
 import com.ctrip.framework.apollo.portal.api.AdminServiceAPI;
@@ -34,26 +37,31 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ReleaseHistoryService {
 
-  private final static Gson GSON = new Gson();
+  private static final Gson GSON = new Gson();
+  private static final int RELEASE_OPERATOR_BATCH_SIZE = 100;
 
   private final AdminServiceAPI.ReleaseHistoryAPI releaseHistoryAPI;
   private final ReleaseService releaseService;
+  private final HubSessionClient hub;
   private final AdditionalUserInfoEnrichService additionalUserInfoEnrichService;
 
   public ReleaseHistoryService(final ReleaseHistoryAPI releaseHistoryAPI,
-      final ReleaseService releaseService,
+      final ReleaseService releaseService, HubSessionClient hub,
       AdditionalUserInfoEnrichService additionalUserInfoEnrichService) {
     this.releaseHistoryAPI = releaseHistoryAPI;
     this.releaseService = releaseService;
+    this.hub = hub;
     this.additionalUserInfoEnrichService = additionalUserInfoEnrichService;
   }
 
@@ -88,6 +96,17 @@ public class ReleaseHistoryService {
       String clusterName, String namespaceName, int page, int size) {
     PageDTO<ReleaseHistoryDTO> result = releaseHistoryAPI.findReleaseHistoriesByNamespace(appId,
         env, clusterName, namespaceName, page, size);
+    return toReleaseHistories(env, result);
+  }
+
+  public List<ReleaseHistoryBO> findNamespaceReleaseHistory(String appId, Env env, String clusterName,
+      String namespaceName, int page, int size, Long startTime, Long endTime) {
+    PageDTO<ReleaseHistoryDTO> result = releaseHistoryAPI.findReleaseHistoriesByNamespace(appId,
+        env, clusterName, namespaceName, page, size, startTime, endTime);
+    return toReleaseHistories(env, result);
+  }
+
+  private List<ReleaseHistoryBO> toReleaseHistories(Env env, PageDTO<ReleaseHistoryDTO> result) {
     if (result == null || !result.hasContent()) {
       return Collections.emptyList();
     }
@@ -103,7 +122,51 @@ public class ReleaseHistoryService {
 
     List<ReleaseDTO> releases = releaseService.findReleaseByIds(env, releaseIds);
 
-    return transformReleaseHistoryDTO2BO(content, releases);
+    List<ReleaseHistoryBO> histories = transformReleaseHistoryDTO2BO(content, releases);
+    resolveHubOperators(histories);
+    return histories;
+  }
+
+  private void resolveHubOperators(List<ReleaseHistoryBO> histories) {
+    Map<ReleaseHistoryBO, Integer> hubOperators = new HashMap<>();
+    Map<Integer, String> usernames = new HashMap<>();
+    JsonNode access = HubRequestAccess.currentAccess();
+    int currentId = access.path("user_id").asInt();
+    if (currentId > 0) {
+      usernames.put(currentId, access.path("username").asText());
+    }
+    for (ReleaseHistoryBO history : histories) {
+      String operator = history.getOperator();
+      if (operator != null && operator.matches("hub:[1-9][0-9]{0,9}")) {
+        try {
+          hubOperators.put(history, Integer.parseInt(operator.substring(4)));
+        } catch (NumberFormatException ignored) {
+          // Out-of-range IDs do not refer to users in Hub.
+        }
+      }
+    }
+
+    List<Integer> userIds = hubOperators.values().stream().distinct()
+        .filter(id -> !usernames.containsKey(id)).toList();
+    for (int start = 0; start < userIds.size(); start += RELEASE_OPERATOR_BATCH_SIZE) {
+      List<Integer> batch = userIds.subList(start,
+          Math.min(start + RELEASE_OPERATOR_BATCH_SIZE, userIds.size()));
+      try {
+        JsonNode operators = hub.releaseOperators(batch);
+        for (Integer id : batch) {
+          usernames.put(id, operators.path(id.toString()).asText(null));
+        }
+      } catch (ResponseStatusException ignored) {
+        // History remains available when Hub cannot resolve previous operators.
+        break;
+      }
+    }
+
+    hubOperators.forEach((history, id) -> {
+      String username = usernames.get(id);
+      history.setOperator(username);
+      history.setOperatorDisplayName(username);
+    });
   }
 
   private List<ReleaseHistoryBO> transformReleaseHistoryDTO2BO(List<ReleaseHistoryDTO> source,

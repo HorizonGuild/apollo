@@ -666,14 +666,59 @@ table th {
 }
 
 .release-history .release-history-container {
+    display: grid;
+    grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
     padding: 0;
+}
+
+.release-history .release-history-container::before,
+.release-history .release-history-container::after {
+    display: none;
+}
+
+.release-history .release-info {
+    min-width: 0;
+}
+
+.release-history .release-history-filters,
+.release-history .release-history-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.release-history .release-history-filters {
+    gap: 12px;
+}
+
+.release-history .release-history-width {
+    min-width: 140px;
+}
+
+.release-history .history-timestamp {
+    display: block;
+    clear: both;
+    color: #555;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .release-history .release-history-container {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .release-history .release-history-width {
+        display: none;
+    }
 }
 
 .release-history .release-history-list {
     max-height: 750px;
     padding: 0;
     border-right: solid 1px #eff2f7;
-    overflow: scroll;
+    overflow: auto;
 }
 
 .release-history .release-history-list .media {
@@ -693,6 +738,7 @@ table th {
 
 .release-history .release-history-list .media .media-left {
     padding-top: 10px;
+    overflow-wrap: anywhere;
 }
 
 .release-history .release-history-list .media .media-body .release-title {

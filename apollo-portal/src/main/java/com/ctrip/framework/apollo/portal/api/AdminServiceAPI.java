@@ -605,6 +605,15 @@ public class AdminServiceAPI {
           type, appId, clusterName, namespaceName, page, size).getBody();
     }
 
+    public PageDTO<ReleaseHistoryDTO> findReleaseHistoriesByNamespace(String appId, Env env,
+        String clusterName, String namespaceName, int page, int size, Long startTime, Long endTime) {
+      return restTemplate.get(env,
+          "/apps/{appId}/clusters/{clusterName}/namespaces/{namespaceName}/releases/histories"
+              + "?page={page}&size={size}&startTime={startTime}&endTime={endTime}",
+          type, appId, clusterName, namespaceName, page, size,
+          startTime == null ? "" : startTime, endTime == null ? "" : endTime).getBody();
+    }
+
     public PageDTO<ReleaseHistoryDTO> findByReleaseIdAndOperation(Env env, long releaseId,
         int operation, int page, int size) {
       return restTemplate.get(env,

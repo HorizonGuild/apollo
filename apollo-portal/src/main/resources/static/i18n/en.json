@@ -1,4 +1,11 @@
 {
+  "Common.DateRange.QuickRanges": "Quick time ranges",
+  "Common.DateRange.Today": "Today",
+  "Common.DateRange.Last3Days": "Last 3 days",
+  "Common.DateRange.LastWeek": "Last week",
+  "Common.DateRange.Clear": "Clear",
+  "Config.History.ListWidth": "List width",
+  "Config.History.UnknownOperator": "Unknown user",
   "Login.DevOpsHub": "Sign in with DevOps Hub",
   "Common.Title": "Apollo Configuration Center",
   "Common.Nav.ShowNavBar": "Display navigation bar",

@@ -25,6 +25,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
+import org.springframework.util.StringUtils;
 
 public class ApolloAuditLogService {
 
@@ -59,12 +60,27 @@ public class ApolloAuditLogService {
 
   public List<ApolloAuditLog> findByOpName(String opName, int page, int size) {
     Pageable pageable = pageSortByTime(page, size);
+    if (!StringUtils.hasText(opName)) {
+      return logRepository.findAll(pageable).getContent();
+    }
     return logRepository.findByOpName(opName, pageable);
   }
 
   public List<ApolloAuditLog> findByOpNameAndTime(String opName, Date startDate, Date endDate,
       int page, int size) {
     Pageable pageable = pageSortByTime(page, size);
+    if (!StringUtils.hasText(opName)) {
+      if (startDate == null && endDate == null) {
+        return logRepository.findAll(pageable).getContent();
+      }
+      if (endDate == null) {
+        return logRepository.findByDataChangeCreatedTimeGreaterThanEqual(startDate, pageable);
+      }
+      if (startDate == null) {
+        return logRepository.findByDataChangeCreatedTimeLessThanEqual(endDate, pageable);
+      }
+      return logRepository.findByDataChangeCreatedTimeBetween(startDate, endDate, pageable);
+    }
     if (startDate == null && endDate == null) {
       return logRepository.findByOpName(opName, pageable);
     }

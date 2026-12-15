@@ -37,6 +37,12 @@ public interface ApolloAuditLogRepository extends JpaRepository<ApolloAuditLog, 
   List<ApolloAuditLog> findByOpNameAndDataChangeCreatedTimeGreaterThanEqualAndDataChangeCreatedTimeLessThanEqual(
       String opName, Date startDate, Date endDate, Pageable pageable);
 
+  List<ApolloAuditLog> findByDataChangeCreatedTimeGreaterThanEqual(Date startDate, Pageable page);
+
+  List<ApolloAuditLog> findByDataChangeCreatedTimeLessThanEqual(Date endDate, Pageable page);
+
+  List<ApolloAuditLog> findByDataChangeCreatedTimeBetween(Date startDate, Date endDate, Pageable page);
+
   List<ApolloAuditLog> findByOpNameContainingOrOpTypeContainingOrOperatorContaining(String opName,
       String opType, String operator, Pageable pageable);
 }

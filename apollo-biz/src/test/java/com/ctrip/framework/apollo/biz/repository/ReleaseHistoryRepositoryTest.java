@@ -21,11 +21,16 @@ import static org.junit.Assert.assertTrue;
 
 import com.ctrip.framework.apollo.biz.AbstractIntegrationTest;
 import com.ctrip.framework.apollo.biz.entity.ReleaseHistory;
+import com.ctrip.framework.apollo.biz.service.ReleaseHistoryService;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
 
@@ -37,6 +42,35 @@ public class ReleaseHistoryRepositoryTest extends AbstractIntegrationTest {
 
   @Autowired
   private ReleaseHistoryRepository releaseHistoryRepository;
+
+  @Autowired
+  private ReleaseHistoryService releaseHistoryService;
+
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
+
+  @Test
+  @Sql(scripts = "/sql/release-history-test.sql", executionPhase = ExecutionPhase.BEFORE_TEST_METHOD)
+  @Sql(scripts = "/sql/clean.sql", executionPhase = ExecutionPhase.AFTER_TEST_METHOD)
+  public void testFindReleaseHistoryByInclusiveDatesAcrossPages() {
+    Instant start = Instant.parse("2026-12-15T00:00:00Z");
+    Instant end = start.plusSeconds(60);
+    jdbcTemplate.update("UPDATE ReleaseHistory SET DataChange_LastTime = ? WHERE Id >= 4",
+        Timestamp.from(start.minusSeconds(1)));
+    jdbcTemplate.update("UPDATE ReleaseHistory SET DataChange_LastTime = ? WHERE Id = 1",
+        Timestamp.from(end));
+    jdbcTemplate.update("UPDATE ReleaseHistory SET DataChange_LastTime = ? WHERE Id in (2, 3)",
+        Timestamp.from(start));
+    List<Long> first = releaseHistoryService.findReleaseHistoriesByNamespace(APP_ID, CLUSTER_NAME,
+        NAMESPACE_NAME, Date.from(start), Date.from(end), PageRequest.of(0, 2))
+        .map(ReleaseHistory::getId).getContent();
+    assertEquals(List.of(1L, 3L), first);
+
+    List<Long> next = releaseHistoryService.findReleaseHistoriesByNamespace(APP_ID, CLUSTER_NAME,
+        NAMESPACE_NAME, Date.from(start), Date.from(end), PageRequest.of(1, 2))
+        .map(ReleaseHistory::getId).getContent();
+    assertEquals(List.of(2L), next);
+  }
 
   @Test
   @Sql(scripts = "/sql/release-history-test.sql",

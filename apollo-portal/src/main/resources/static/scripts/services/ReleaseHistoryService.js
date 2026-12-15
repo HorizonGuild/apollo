@@ -18,12 +18,12 @@ appService.service('ReleaseHistoryService', ['$resource', '$q', 'AppUtil', funct
     var resource = $resource('', {}, {
         find_release_history_by_namespace: {
             method: 'GET',
-            url: AppUtil.prefixPath() + '/openapi/v1/apps/:appId/envs/:env/clusters/:clusterName/namespaces/:namespaceName/releases/histories',
+            url: AppUtil.prefixPath() + '/apps/:appId/envs/:env/clusters/:clusterName/namespaces/:namespaceName/releases/histories',
             isArray: true
         }
     });
 
-    function findReleaseHistoryByNamespace(appId, env, clusterName, namespaceName, page, size) {
+    function findReleaseHistoryByNamespace(appId, env, clusterName, namespaceName, page, size, startDate, endDate) {
         var d = $q.defer();
         resource.find_release_history_by_namespace({
                                                        appId: appId,
@@ -31,7 +31,9 @@ appService.service('ReleaseHistoryService', ['$resource', '$q', 'AppUtil', funct
                                                        clusterName: clusterName,
                                                        namespaceName: namespaceName,
                                                        page: page,
-                                                       size: size
+                                                       size: size,
+                                                       startTime: startDate ? startDate.getTime() : undefined,
+                                                       endTime: endDate ? endDate.getTime() : undefined
                                                    }, function (result) {
             d.resolve(result);
         }, function (result) {

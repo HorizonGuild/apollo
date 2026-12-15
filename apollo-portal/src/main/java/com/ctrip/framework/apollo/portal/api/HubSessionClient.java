@@ -26,6 +26,7 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -60,11 +61,15 @@ public class HubSessionClient {
     return post("access", Collections.singletonMap("session", session));
   }
 
+  public JsonNode releaseOperators(List<Integer> userIds) {
+    return post("release-operators", Collections.singletonMap("user_ids", userIds));
+  }
+
   public void revoke(String session) {
     post("sessions/revoke", Collections.singletonMap("session", session));
   }
 
-  private JsonNode post(String path, Map<String, String> payload) {
+  private JsonNode post(String path, Map<String, ?> payload) {
     if (!instanceId.matches("[a-z0-9][a-z0-9-]{0,47}") || serviceKey.length() < 32) {
       throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
     }

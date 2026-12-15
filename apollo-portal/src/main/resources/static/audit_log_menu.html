@@ -74,10 +74,15 @@
                      ng-model="endDate">
             </div>
             <div style="height: 10px"></div>
-            <div class="col-md-4 padding-top-5">
+            <div class="col-md-12 padding-top-5">
               <button type="submit" class="btn btn-primary"
                       ng-click="searchByOpNameAndDate(opName, startDate, endDate)">{{'ApolloAuditLog.DoQuery' | translate}}
               </button>
+              <div class="btn-group" role="group" aria-label="{{'Common.DateRange.QuickRanges' | translate}}">
+                <button type="button" class="btn btn-default" ng-click="setRecentDateRange(0)">{{'Common.DateRange.Today' | translate}}</button>
+                <button type="button" class="btn btn-default" ng-click="setRecentDateRange(3)">{{'Common.DateRange.Last3Days' | translate}}</button>
+                <button type="button" class="btn btn-default" ng-click="setRecentDateRange(7)">{{'Common.DateRange.LastWeek' | translate}}</button>
+              </div>
             </div>
           </div>
 
@@ -104,7 +109,7 @@
           </div>
           <div style="height: 15px"></div>
           <div class="homepage-loading-more-panel" ng-click="getMoreAuditLogs()"
-               ng-show="!hasLoadAll">
+               ng-show="!hasLoadAll && !auditLoading">
             <div href="#" class="thumbnail hover cursor-pointer"
                  style="display: flex;justify-content: center;align-items: center">
               <div><img class="more-img" src="img/more.png"/></div>
