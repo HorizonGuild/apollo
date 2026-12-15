@@ -19,7 +19,14 @@ package com.ctrip.framework.apollo.portal.component;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.ctrip.framework.apollo.portal.controller.HubLoginController;
+import jakarta.servlet.DispatcherType;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.mvc.ParameterizableViewController;
 import org.springframework.web.servlet.resource.ResourceHttpRequestHandler;
 
@@ -34,6 +41,21 @@ class HubRequestAccessTest {
         "/config/diff.html", "/config/sync.html"}) {
       assertTrue(HubRequestAccess.isApplicationPageNavigation(path, true, resources), path);
       assertFalse(HubRequestAccess.isApplicationPageNavigation(path, false, resources), path);
+    }
+  }
+
+  @Test
+  void rendersAnErrorDispatchWithoutLookingUpHubPermissionsAgain() {
+    MockHttpServletRequest request = new MockHttpServletRequest("GET", "/error");
+    request.setDispatcherType(DispatcherType.ERROR);
+    SecurityContextHolder.getContext().setAuthentication(
+        new UsernamePasswordAuthenticationToken("hub:test", null,
+            AuthorityUtils.createAuthorityList(HubLoginController.HUB_AUTHORITY)));
+    try {
+      assertTrue(new HubRequestAccess(null, null)
+          .preHandle(request, new MockHttpServletResponse(), new Object()));
+    } finally {
+      SecurityContextHolder.clearContext();
     }
   }
 

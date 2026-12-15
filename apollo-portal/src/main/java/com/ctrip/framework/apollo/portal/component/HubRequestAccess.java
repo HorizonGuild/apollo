@@ -22,6 +22,7 @@ import com.ctrip.framework.apollo.portal.environment.Env;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 import java.util.Set;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -71,7 +72,7 @@ public class HubRequestAccess implements WebMvcConfigurer, HandlerInterceptor {
 
   @Override
   public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-    if (!isManaged()) {
+    if (request.getDispatcherType() == DispatcherType.ERROR || !isManaged()) {
       return true;
     }
     HttpSession session = request.getSession(false);

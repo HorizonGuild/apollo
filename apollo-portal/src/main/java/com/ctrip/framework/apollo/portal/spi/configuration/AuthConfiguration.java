@@ -45,6 +45,7 @@ import com.ctrip.framework.apollo.portal.spi.springsecurity.SpringSecurityUserSe
 import java.text.MessageFormat;
 import java.util.Collections;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import javax.sql.DataSource;
 import org.hibernate.dialect.Dialect;
@@ -218,6 +219,7 @@ public class AuthConfiguration {
       http.addFilterBefore(userTokenAuthenticationFilter,
           UsernamePasswordAuthenticationFilter.class);
       http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
+          .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
           .requestMatchers("/internal/devops-hub/catalog", "/auth/hub/start", "/auth/hub/callback",
               "/auth/hub/session", "/auth/hub/logout", "/auth/hub/available").permitAll()
           .requestMatchers(BY_PASS_URLS).permitAll().anyRequest().hasAnyRole(USER_ROLE, "HUB_PORTAL"));
