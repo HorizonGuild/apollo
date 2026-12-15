@@ -17,6 +17,7 @@
 package com.ctrip.framework.apollo.portal.service;
 
 import com.ctrip.framework.apollo.common.constants.GsonType;
+import com.ctrip.framework.apollo.common.constants.ReleaseOperationContext;
 import com.ctrip.framework.apollo.common.dto.PageDTO;
 import com.ctrip.framework.apollo.common.dto.ReleaseDTO;
 import com.ctrip.framework.apollo.common.dto.ReleaseHistoryDTO;
@@ -128,7 +129,7 @@ public class ReleaseHistoryService {
   }
 
   private void resolveHubOperators(List<ReleaseHistoryBO> histories) {
-    Map<ReleaseHistoryBO, Integer> hubOperators = new HashMap<>();
+    Set<Integer> hubUserIds = new HashSet<>();
     Map<Integer, String> usernames = new HashMap<>();
     JsonNode access = HubRequestAccess.currentAccess();
     int currentId = access.path("user_id").asInt();
@@ -136,18 +137,18 @@ public class ReleaseHistoryService {
       usernames.put(currentId, access.path("username").asText());
     }
     for (ReleaseHistoryBO history : histories) {
-      String operator = history.getOperator();
-      if (operator != null && operator.matches("hub:[1-9][0-9]{0,9}")) {
-        try {
-          hubOperators.put(history, Integer.parseInt(operator.substring(4)));
-        } catch (NumberFormatException ignored) {
-          // Out-of-range IDs do not refer to users in Hub.
-        }
+      Integer publisherId = hubUserId(history.getOperator());
+      Integer editorId = hubUserId(history.getEditor());
+      if (publisherId != null) {
+        hubUserIds.add(publisherId);
+      }
+      if (editorId != null) {
+        hubUserIds.add(editorId);
       }
     }
 
-    List<Integer> userIds = hubOperators.values().stream().distinct()
-        .filter(id -> !usernames.containsKey(id)).toList();
+    hubUserIds.removeAll(usernames.keySet());
+    List<Integer> userIds = new ArrayList<>(hubUserIds);
     for (int start = 0; start < userIds.size(); start += RELEASE_OPERATOR_BATCH_SIZE) {
       List<Integer> batch = userIds.subList(start,
           Math.min(start + RELEASE_OPERATOR_BATCH_SIZE, userIds.size()));
@@ -162,11 +163,29 @@ public class ReleaseHistoryService {
       }
     }
 
-    hubOperators.forEach((history, id) -> {
-      String username = usernames.get(id);
-      history.setOperator(username);
-      history.setOperatorDisplayName(username);
-    });
+    for (ReleaseHistoryBO history : histories) {
+      Integer publisherId = hubUserId(history.getOperator());
+      if (publisherId != null) {
+        String username = usernames.get(publisherId);
+        history.setOperator(username);
+        history.setOperatorDisplayName(username);
+      }
+      Integer editorId = hubUserId(history.getEditor());
+      if (editorId != null) {
+        history.setEditor(usernames.get(editorId));
+      }
+    }
+  }
+
+  private Integer hubUserId(String operator) {
+    if (operator == null || !operator.matches("hub:[1-9][0-9]{0,9}")) {
+      return null;
+    }
+    try {
+      return Integer.parseInt(operator.substring(4));
+    } catch (NumberFormatException ignored) {
+      return null;
+    }
   }
 
   private List<ReleaseHistoryBO> transformReleaseHistoryDTO2BO(List<ReleaseHistoryDTO> source,
@@ -204,7 +223,12 @@ public class ReleaseHistoryService {
     Date releaseTime = dto.getDataChangeLastModifiedTime();
     bo.setReleaseTime(releaseTime);
     bo.setReleaseTimeFormatted(RelativeDateFormat.format(releaseTime));
-    bo.setOperationContext(dto.getOperationContext());
+    Map<String, Object> operationContext = dto.getOperationContext();
+    if (operationContext != null
+        && operationContext.get(ReleaseOperationContext.CONFIG_EDITOR) instanceof String editor) {
+      bo.setEditor(editor);
+    }
+    bo.setOperationContext(operationContext);
     // set release info
     setReleaseInfoToReleaseHistoryBO(bo, release);
 

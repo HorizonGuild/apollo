@@ -195,7 +195,7 @@ public class ReleaseService {
   public Release publish(Namespace namespace, String releaseName, String releaseComment,
       String operator, boolean isEmergencyPublish) {
 
-    checkLock(namespace, isEmergencyPublish, operator);
+    String configEditor = checkLock(namespace, isEmergencyPublish, operator);
 
     Map<String, String> operateNamespaceItems = getNamespaceItems(namespace);
 
@@ -204,7 +204,7 @@ public class ReleaseService {
     // branch release
     if (parentNamespace != null) {
       return publishBranchNamespace(parentNamespace, namespace, operateNamespaceItems, releaseName,
-          releaseComment, operator, isEmergencyPublish);
+          releaseComment, operator, isEmergencyPublish, configEditor, null);
     }
 
     Namespace childNamespace = namespaceService.findChildNamespace(namespace);
@@ -217,6 +217,10 @@ public class ReleaseService {
     // master release
     Map<String, Object> operationContext = Maps.newLinkedHashMap();
     operationContext.put(ReleaseOperationContext.IS_EMERGENCY_PUBLISH, isEmergencyPublish);
+
+    if (configEditor != null) {
+      operationContext.put(ReleaseOperationContext.CONFIG_EDITOR, configEditor);
+    }
 
     Release release = masterRelease(namespace, releaseName, releaseComment, operateNamespaceItems,
         operator, ReleaseOperation.NORMAL_RELEASE, operationContext);
@@ -232,7 +236,7 @@ public class ReleaseService {
 
   private Release publishBranchNamespace(Namespace parentNamespace, Namespace childNamespace,
       Map<String, String> childNamespaceItems, String releaseName, String releaseComment,
-      String operator, boolean isEmergencyPublish, Set<String> grayDelKeys) {
+      String operator, boolean isEmergencyPublish, String configEditor, Set<String> grayDelKeys) {
     Release parentLatestRelease = findLatestActiveRelease(parentNamespace);
     Map<String, String> parentConfigurations = parentLatestRelease != null
         ? GSON.fromJson(parentLatestRelease.getConfigurations(), GsonType.CONFIG)
@@ -250,7 +254,7 @@ public class ReleaseService {
 
     return branchRelease(parentNamespace, childNamespace, releaseName, releaseComment,
         configsToPublish, baseReleaseId, operator, ReleaseOperation.GRAY_RELEASE,
-        isEmergencyPublish, childNamespaceItems.keySet());
+        isEmergencyPublish, childNamespaceItems.keySet(), configEditor);
 
   }
 
@@ -258,7 +262,7 @@ public class ReleaseService {
   public Release grayDeletionPublish(Namespace namespace, String releaseName, String releaseComment,
       String operator, boolean isEmergencyPublish, Set<String> grayDelKeys) {
 
-    checkLock(namespace, isEmergencyPublish, operator);
+    String configEditor = checkLock(namespace, isEmergencyPublish, operator);
 
     Map<String, String> operateNamespaceItems = getNamespaceItems(namespace);
 
@@ -267,18 +271,18 @@ public class ReleaseService {
     // branch release
     if (parentNamespace != null) {
       return publishBranchNamespace(parentNamespace, namespace, operateNamespaceItems, releaseName,
-          releaseComment, operator, isEmergencyPublish, grayDelKeys);
+          releaseComment, operator, isEmergencyPublish, configEditor, grayDelKeys);
     }
     throw new NotFoundException("Parent namespace not found");
   }
 
-  private void checkLock(Namespace namespace, boolean isEmergencyPublish, String operator) {
-    if (!isEmergencyPublish) {
-      NamespaceLock lock = namespaceLockService.findLock(namespace.getId());
-      if (lock != null && lock.getDataChangeCreatedBy().equals(operator)) {
-        throw new BadRequestException("Config can not be published by yourself.");
-      }
+  private String checkLock(Namespace namespace, boolean isEmergencyPublish, String operator) {
+    NamespaceLock lock = namespaceLockService.findLock(namespace.getId());
+    String editor = lock == null ? null : lock.getDataChangeCreatedBy();
+    if (!isEmergencyPublish && editor != null && editor.equals(operator)) {
+      throw new BadRequestException("Config can not be published by yourself.");
     }
+    return editor;
   }
 
   private void mergeFromMasterAndPublishBranch(Namespace parentNamespace, Namespace childNamespace,
@@ -311,7 +315,7 @@ public class ReleaseService {
       branchRelease(parentNamespace, childNamespace, releaseName, releaseComment,
           childNamespaceToPublishConfigs, parentRelease.getId(), operator,
           ReleaseOperation.MASTER_NORMAL_RELEASE_MERGE_TO_GRAY, isEmergencyPublish,
-          branchReleaseKeys);
+          branchReleaseKeys, null);
     }
 
   }
@@ -341,14 +345,6 @@ public class ReleaseService {
     return (Collection<String>) operationContext.get(ReleaseOperationContext.BRANCH_RELEASE_KEYS);
   }
 
-  private Release publishBranchNamespace(Namespace parentNamespace, Namespace childNamespace,
-      Map<String, String> childNamespaceItems, String releaseName, String releaseComment,
-      String operator, boolean isEmergencyPublish) {
-    return publishBranchNamespace(parentNamespace, childNamespace, childNamespaceItems, releaseName,
-        releaseComment, operator, isEmergencyPublish, null);
-
-  }
-
   private Release masterRelease(Namespace namespace, String releaseName, String releaseComment,
       Map<String, String> configurations, String operator, int releaseOperation,
       Map<String, Object> operationContext) {
@@ -367,7 +363,7 @@ public class ReleaseService {
   private Release branchRelease(Namespace parentNamespace, Namespace childNamespace,
       String releaseName, String releaseComment, Map<String, String> configurations,
       long baseReleaseId, String operator, int releaseOperation, boolean isEmergencyPublish,
-      Collection<String> branchReleaseKeys) {
+      Collection<String> branchReleaseKeys, String configEditor) {
     Release previousRelease = findLatestActiveRelease(childNamespace.getAppId(),
         childNamespace.getClusterName(), childNamespace.getNamespaceName());
     long previousReleaseId = previousRelease == null ? 0 : previousRelease.getId();
@@ -376,6 +372,9 @@ public class ReleaseService {
     releaseOperationContext.put(ReleaseOperationContext.BASE_RELEASE_ID, baseReleaseId);
     releaseOperationContext.put(ReleaseOperationContext.IS_EMERGENCY_PUBLISH, isEmergencyPublish);
     releaseOperationContext.put(ReleaseOperationContext.BRANCH_RELEASE_KEYS, branchReleaseKeys);
+    if (configEditor != null) {
+      releaseOperationContext.put(ReleaseOperationContext.CONFIG_EDITOR, configEditor);
+    }
 
     Release release =
         createRelease(childNamespace, releaseName, releaseComment, configurations, operator);
@@ -587,7 +586,7 @@ public class ReleaseService {
       branchRelease(parentNamespace, childNamespace,
           TIMESTAMP_FORMAT.format(new Date()) + "-master-rollback-merge-to-gray", "",
           childNamespaceNewConfiguration, parentNamespaceNewLatestRelease.getId(), operator,
-          ReleaseOperation.MATER_ROLLBACK_MERGE_TO_GRAY, false, branchReleaseKeys);
+          ReleaseOperation.MATER_ROLLBACK_MERGE_TO_GRAY, false, branchReleaseKeys, null);
     }
   }
 

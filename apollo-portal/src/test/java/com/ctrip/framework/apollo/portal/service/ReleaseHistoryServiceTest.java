@@ -29,6 +29,8 @@ import com.ctrip.framework.apollo.portal.environment.Env;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import com.ctrip.framework.apollo.common.constants.ReleaseOperationContext;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
@@ -43,24 +45,31 @@ class ReleaseHistoryServiceTest {
     ReleaseService releases = mock(ReleaseService.class);
     var hub = mock(HubSessionClient.class);
     var enricher = mock(AdditionalUserInfoEnrichService.class);
-    List<ReleaseHistoryDTO> rows = List.of(history("hub:3"), history("local-admin"), history("hub:4"));
+    List<ReleaseHistoryDTO> rows = List.of(history("hub:3", "hub:4"),
+        history("local-admin", "local-editor"), history("hub:5", null));
     when(historyApi.findReleaseHistoriesByNamespace("app", Env.DEV, "default", "application", 0, 7))
         .thenReturn(new PageDTO<>(rows, PageRequest.of(0, 7), rows.size()));
     when(releases.findReleaseByIds(Env.DEV, Set.of())).thenReturn(List.of());
-    when(hub.releaseOperators(ArgumentMatchers.argThat(ids -> Set.copyOf(ids).equals(Set.of(3, 4)))))
-        .thenReturn(new ObjectMapper().readTree("{\"3\":\"sso-developer\"}"));
+    when(hub.releaseOperators(ArgumentMatchers.argThat(ids -> Set.copyOf(ids).equals(Set.of(3, 4, 5)))))
+        .thenReturn(new ObjectMapper().readTree("{\"3\":\"sso-publisher\",\"4\":\"sso-editor\"}"));
 
     var result = new ReleaseHistoryService(historyApi, releases, hub, enricher)
         .findNamespaceReleaseHistory("app", Env.DEV, "default", "application", 0, 7);
 
-    assertEquals("sso-developer", result.get(0).getOperator());
+    assertEquals("sso-publisher", result.get(0).getOperator());
+    assertEquals("sso-editor", result.get(0).getEditor());
     assertEquals("local-admin", result.get(1).getOperator());
+    assertEquals("local-editor", result.get(1).getEditor());
     assertNull(result.get(2).getOperator());
+    assertNull(result.get(2).getEditor());
   }
 
-  private ReleaseHistoryDTO history(String operator) {
+  private ReleaseHistoryDTO history(String operator, String editor) {
     var history = new ReleaseHistoryDTO();
     history.setDataChangeCreatedBy(operator);
+    if (editor != null) {
+      history.setOperationContext(Map.of(ReleaseOperationContext.CONFIG_EDITOR, editor));
+    }
     history.setDataChangeLastModifiedTime(new Date(1700000000000L));
     return history;
   }

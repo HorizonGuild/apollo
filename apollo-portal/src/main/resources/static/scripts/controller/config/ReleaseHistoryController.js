@@ -41,7 +41,19 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
     var selectedReleaseId = -1;
 
     $scope.namespace = {};
-    $scope.historyListWidth = 38;
+    $scope.historyPanel = {minWidth: 700};
+    $scope.historyList = {width: 780, minWidth: 320};
+    $scope.historyColumns = [
+        {label: 'Config.History.Editor', width: 320, minWidth: 168},
+        {label: 'Config.History.Publisher', width: 320, minWidth: 168},
+        {label: 'Common.Operation', width: 138, minWidth: 92},
+        {label: 'ApolloAuditLog.HappenedTime', width: 174, minWidth: 118}
+    ];
+    $scope.historyTableWidth = function () {
+        return $scope.historyColumns.reduce(function (total, column) {
+            return total + column.width;
+        }, 0);
+    };
     $scope.dateFilter = {};
     $scope.queryHistory = function () {
         activeRange = angular.copy($scope.dateFilter);
@@ -72,6 +84,12 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
     $scope.isConfigHidden = false;
 
     $scope.showReleaseHistoryDetail = showReleaseHistoryDetail;
+    $scope.selectHistoryWithKeyboard = function (event, history) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            showReleaseHistoryDetail(history);
+        }
+    };
     $scope.rollback = rollback;
     $scope.preRollback = preRollback;
     $scope.switchConfigViewType = switchConfigViewType;
@@ -256,3 +274,63 @@ function releaseHistoryController($scope, $location, $translate, AppUtil, EventM
     }
 }
 
+
+
+release_history_module.directive('historyResize', function () {
+    return {
+        restrict: 'A',
+        link: function (scope, element, attrs) {
+            var handle = element[0];
+            var model = scope.$eval(attrs.historyResize);
+            var target = attrs.historyResizeTarget
+                ? document.getElementById(attrs.historyResizeTarget)
+                : handle.parentElement;
+            var reserve = Number(attrs.historyResizeReserve || 0);
+            var startX;
+            var startWidth;
+            var pointerId;
+
+            function resize(width) {
+                scope.$apply(function () {
+                    var limit = attrs.historyResizeTarget ? target.parentElement.clientWidth - reserve : 640;
+                    model.width = Math.min(limit, Math.max(model.minWidth, width));
+                });
+            }
+
+            element.on('pointerdown', function (event) {
+                event = event.originalEvent || event;
+                if (event.button !== 0 || pointerId !== undefined) {
+                    return;
+                }
+                event.preventDefault();
+                handle.focus();
+                pointerId = event.pointerId;
+                startX = event.clientX;
+                startWidth = target.getBoundingClientRect().width;
+                handle.setPointerCapture(pointerId);
+            });
+
+            element.on('pointermove', function (event) {
+                event = event.originalEvent || event;
+                if (event.pointerId === pointerId) {
+                    resize(startWidth + event.clientX - startX);
+                }
+            });
+
+            element.on('lostpointercapture', function () {
+                pointerId = undefined;
+            });
+
+            element.on('keydown', function (event) {
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    resize(target.getBoundingClientRect().width + (event.key === 'ArrowRight' ? 12 : -12));
+                }
+            });
+
+            scope.$on('$destroy', function () {
+                element.off();
+            });
+        }
+    };
+});

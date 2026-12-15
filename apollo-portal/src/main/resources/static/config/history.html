@@ -19,6 +19,7 @@
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="../img/config.png">
     <!-- styles -->
     <link rel="stylesheet" type="text/css" href="../vendor/bootstrap/css/bootstrap.min.css">
@@ -29,27 +30,31 @@
     <title>{{'Config.History.Title' | translate }}</title>
 </head>
 
-<body>
+<body class="release-history-page">
 
     <apollonav></apollonav>
 
     <div class="container-fluid apollo-container" ng-controller="ReleaseHistoryController">
-        <section class="release-history panel col-md-12 no-radius hidden">
-            <div class="panel-heading row">
+        <section id="release-history-panel" class="release-history panel no-radius hidden"
+                 ng-style="{width: historyPanel.width ? historyPanel.width + 'px' : '100%'}">
+            <span class="history-resize-handle history-panel-handle" history-resize="historyPanel"
+                  history-resize-target="release-history-panel" tabindex="0" role="separator"
+                  aria-orientation="vertical" aria-label="{{'Config.History.PanelWidth' | translate}}"></span>
+            <div class="panel-heading release-history-heading">
 
-                <div class="operation-caption-container col-md-3">
-                    <div class="operation-caption release-operation-normal text-center" style="left:0;">
+                <div class="operation-caption-container">
+                    <div class="operation-caption release-operation-normal text-center">
                         <small>{{'Config.History.MasterVersionPublish' | translate }}</small>
                     </div>
-                    <div class="operation-caption release-operation-rollback text-center" style="left: 110px;">
+                    <div class="operation-caption release-operation-rollback text-center">
                         <small>{{'Config.History.MasterVersionRollback' | translate }}</small>
                     </div>
-                    <div class="operation-caption release-operation-gray text-center" style="left: 220px;">
+                    <div class="operation-caption release-operation-gray text-center">
                         <small>{{'Config.History.GrayscaleOperator' | translate }}</small>
                     </div>
                 </div>
 
-                <div class="col-md-6 text-center">
+                <div class="release-history-title text-center">
                     <h4>{{'Config.History.PublishHistory' | translate }}</h4>
                     <small>({{'Common.AppId' | translate }}:{{pageContext.appId}},
                         {{'Common.Environment' | translate }}:{{pageContext.env}},
@@ -58,7 +63,7 @@
                     </small>
                 </div>
 
-                <div class="pull-right back-btn">
+                <div class="back-btn">
                     <a type="button" class="btn btn-info"
                         href="{{ '/config.html' | prefixPath }}?#/appid={{pageContext.appId}}">{{'Common.ReturnToIndex' | translate }}
                     </a>
@@ -90,54 +95,62 @@
                         <button type="button" class="btn btn-default" ng-click="setRecentDateRange(7)">{{'Common.DateRange.LastWeek' | translate}}</button>
                     </div>
                 </div>
-                <div class="release-history-width">
-                    <label for="history-list-width">{{'Config.History.ListWidth' | translate}}</label>
-                    <input id="history-list-width" type="range" min="28" max="58" ng-model="historyListWidth">
-                </div>
             </form>
 
             <div class="release-history-container panel-body"
-                ng-style="{gridTemplateColumns: 'minmax(300px, ' + historyListWidth + '%) minmax(0, 1fr)'}"
+                ng-style="{gridTemplateColumns: 'min(' + historyList.width + 'px, calc(100% - 292px)) 12px minmax(0, 1fr)'}"
                 ng-show="!isConfigHidden && releaseHistories && releaseHistories.length > 0">
-                <div class="release-history-list">
+                <div id="release-history-list" class="release-history-list">
 
-                    <div class="media hover" ng-class="{'active': releaseHistory.id == selectedReleaseHistory}"
-                        ng-repeat="releaseHistory in releaseHistories"
-                        ng-click="showReleaseHistoryDetail(releaseHistory)">
-                        <div class="release-operation"
-                            ng-class="{'release-operation-normal': releaseHistory.operation == 0  || releaseHistory.operation == 5,
-                               'release-operation-gray': releaseHistory.operation == 2 || releaseHistory.operation == 3 ||
-                               releaseHistory.operation == 4 || releaseHistory.operation == 7 || releaseHistory.operation == 8,
-                               'release-operation-rollback': releaseHistory.operation == 1 || releaseHistory.operation == 6}">
-                        </div>
-                        <h4 class="media-left text-center" ng-bind="releaseHistory.operatorDisplayName && releaseHistory.operatorDisplayName !== releaseHistory.operator ? releaseHistory.operatorDisplayName + ' (' + releaseHistory.operator + ')' : (releaseHistory.operator || ('Config.History.UnknownOperator' | translate))">
-                        </h4>
-                        <div class="media-body">
-
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 0">
-                                {{'Config.History.OperationType0' | translate }}</h5>
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 1">
-                                {{'Config.History.OperationType1' | translate }}</h5>
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 2">
-                                {{'Config.History.OperationType2' | translate }}</h5>
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 3">
-                                {{'Config.History.OperationType3' | translate }}</h5>
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 4">
-                                {{'Config.History.OperationType4' | translate }}</h5>
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 5">
-                                {{'Config.History.OperationType5' | translate }}</h5>
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 6">
-                                {{'Config.History.OperationType6' | translate }}</h5>
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 7">
-                                {{'Config.History.OperationType7' | translate }}</h5>
-                            <h5 class="col-md-7 word-break" ng-show="releaseHistory.operation == 8">
-                                {{'Config.History.OperationType8' | translate }}</h5>
-
-                            <time class="history-timestamp" ng-bind="releaseHistory.releaseTime | date: 'yyyy-MM-dd HH:mm:ss'"></time>
-                            <span class="label label-warning no-radius emergency-publish"
-                                ng-if="releaseHistory.operationContext.isEmergencyPublish">{{'Config.History.UrgentPublish' | translate }}</span>
-                        </div>
-                    </div>
+                    <table class="release-history-table" ng-style="{width: historyTableWidth() + 'px'}">
+                        <colgroup>
+                            <col ng-repeat="column in historyColumns" ng-style="{width: column.width + 'px'}">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col" ng-repeat="column in historyColumns">
+                                    <span class="history-cell" ng-bind="column.label | translate"></span>
+                                    <span class="history-resize-handle history-column-handle" history-resize="column"
+                                          tabindex="0" role="separator" aria-orientation="vertical"
+                                          aria-label="{{('Config.History.ResizeColumn' | translate) + ' ' + (column.label | translate)}}"
+                                          aria-valuemin="{{column.minWidth}}" aria-valuemax="640"
+                                          aria-valuenow="{{column.width}}"></span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="releaseHistory in releaseHistories track by releaseHistory.id"
+                                ng-class="{'active': releaseHistory.id == selectedReleaseHistory}"
+                                ng-click="showReleaseHistoryDetail(releaseHistory)" tabindex="0"
+                                ng-keydown="selectHistoryWithKeyboard($event, releaseHistory)">
+                                <td class="history-operator"
+                                    ng-class="{'release-operation-normal': releaseHistory.operation == 0 || releaseHistory.operation == 5,
+                                       'release-operation-gray': releaseHistory.operation == 2 || releaseHistory.operation == 3 ||
+                                       releaseHistory.operation == 4 || releaseHistory.operation == 7 || releaseHistory.operation == 8,
+                                       'release-operation-rollback': releaseHistory.operation == 1 || releaseHistory.operation == 6}">
+                                    <span class="history-cell"
+                                          title="{{releaseHistory.editor || ('Config.History.EditorUnavailable' | translate)}}"
+                                          ng-bind="releaseHistory.editor || '—'"></span>
+                                </td>
+                                <td
+                                    ng-init="operator = releaseHistory.operatorDisplayName && releaseHistory.operatorDisplayName !== releaseHistory.operator ? releaseHistory.operatorDisplayName + ' (' + releaseHistory.operator + ')' : releaseHistory.operator">
+                                    <span class="history-cell" title="{{operator || ('Config.History.UnknownOperator' | translate)}}"
+                                          ng-bind="operator || ('Config.History.UnknownOperator' | translate)"></span>
+                                </td>
+                                <td ng-init="operationKey = 'Config.History.OperationType' + releaseHistory.operation">
+                                    <span class="history-cell"
+                                          ng-attr-title="{{(operationKey | translate) + (releaseHistory.operationContext.isEmergencyPublish ? ' · ' + ('Config.History.UrgentPublish' | translate) : '')}}">
+                                        {{operationKey | translate}}<span ng-if="releaseHistory.operationContext.isEmergencyPublish"> · {{'Config.History.UrgentPublish' | translate}}</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <time class="history-cell history-timestamp"
+                                          title="{{releaseHistory.releaseTime | date: 'yyyy-MM-dd HH:mm:ss'}}"
+                                          ng-bind="releaseHistory.releaseTime | date: 'yyyy-MM-dd HH:mm:ss'"></time>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
 
                     <div class="load-more media panel-heading text-center hover" ng-show="!hasLoadAll"
                         ng-click="findReleaseHistory()">
@@ -145,6 +158,11 @@
                     </div>
 
                 </div>
+
+                <span class="history-resize-handle history-list-handle" history-resize="historyList"
+                      history-resize-target="release-history-list" history-resize-reserve="292"
+                      tabindex="0" role="separator" aria-orientation="vertical"
+                      aria-label="{{'Config.History.ListWidth' | translate}}"></span>
 
                 <!--properties mode info-->
                 <div class="release-info panel panel-default no-radius" ng-show="!isTextNamespace">

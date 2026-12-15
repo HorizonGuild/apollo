@@ -665,9 +665,19 @@ table th {
     margin-top: 10px;
 }
 
+.release-history-page {
+    min-width: 0;
+}
+
+.release-history {
+    position: relative;
+    max-width: 100%;
+    padding: 0 13px 0 15px;
+}
+
 .release-history .release-history-container {
     display: grid;
-    grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
+    grid-template-columns: min(632px, calc(100% - 292px)) 12px minmax(0, 1fr);
     padding: 0;
 }
 
@@ -692,24 +702,17 @@ table th {
     gap: 12px;
 }
 
-.release-history .release-history-width {
-    min-width: 140px;
-}
-
-.release-history .history-timestamp {
-    display: block;
-    clear: both;
-    color: #555;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
 @media (max-width: 767px) {
+    .release-history {
+        width: 100% !important;
+    }
+
     .release-history .release-history-container {
         grid-template-columns: minmax(0, 1fr) !important;
     }
 
-    .release-history .release-history-width {
+    .release-history .history-list-handle,
+    .release-history .history-panel-handle {
         display: none;
     }
 }
@@ -721,34 +724,105 @@ table th {
     overflow: auto;
 }
 
-.release-history .release-history-list .media {
-    position: relative;
-    margin: 0;
-    padding: 10px;
-    border-bottom: solid 1px #eff2f7;
+.release-history .release-history-table {
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
-.release-history .release-history-list .release-operation {
-    position: absolute;
-    right: 0;
+.release-history .release-history-table th,
+.release-history .release-history-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e7ecf2;
+    vertical-align: middle;
+}
+
+.release-history .release-history-table th {
+    position: sticky;
     top: 0;
-    width: 5px;
-    height: 100%;
+    z-index: 1;
+    padding-right: 18px;
+    background: #f4f7fa;
+    color: #37465a;
 }
 
-.release-history .release-history-list .media .media-left {
-    padding-top: 10px;
+.release-history .history-resize-handle {
+    position: relative;
+    width: 12px;
+    cursor: col-resize;
+    touch-action: none;
+    background: #f4f7fa;
+}
+
+.release-history .history-column-handle,
+.release-history .history-panel-handle {
+    position: absolute;
+    inset: 0 0 0 auto;
+}
+
+.release-history .history-panel-handle {
+    z-index: 2;
+}
+
+.release-history .history-resize-handle::after {
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    left: 5px;
+    width: 2px;
+    background: #a8b6c4;
+    content: "";
+}
+
+.release-history .history-resize-handle:hover,
+.release-history .history-resize-handle:focus {
+    background: #dce9f6;
+    outline: none;
+}
+
+.release-history .release-history-table tbody tr {
+    cursor: pointer;
+}
+
+.release-history .release-history-table tbody tr:hover,
+.release-history .release-history-table tbody tr.active {
+    background: #eaf3fc;
+}
+
+.release-history .release-history-table tbody tr:focus {
+    outline: 2px solid #337ab7;
+    outline-offset: -2px;
+}
+
+.release-history .release-history-table .history-operator {
+    border-left: 4px solid transparent;
+    background: transparent;
+}
+
+.release-history .release-history-table .history-operator.release-operation-normal {
+    border-left-color: #316510;
+}
+
+.release-history .release-history-table .history-operator.release-operation-rollback {
+    border-left-color: #997f1c;
+}
+
+.release-history .release-history-table .history-operator.release-operation-gray {
+    border-left-color: #999;
+}
+
+.release-history .release-history-table .history-cell {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 20px;
+    max-height: 40px;
     overflow-wrap: anywhere;
 }
 
-.release-history .release-history-list .media .media-body .release-title {
-    padding: 0;
-}
-
-.release-history .release-history-list .emergency-publish {
-    position: absolute;
-    left: 0;
-    top: 0;
+.release-history .history-timestamp {
+    font-variant-numeric: tabular-nums;
 }
 
 .release-history .release-history-list .load-more {
@@ -768,8 +842,16 @@ table th {
     background: #999999;
 }
 
+.release-history .release-history-heading,
 .release-history .operation-caption-container {
-    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.release-history .release-history-title {
+    flex: 1 1 260px;
 }
 
 .release-history .section-title {
@@ -777,18 +859,13 @@ table th {
 }
 
 .release-history .operation-caption {
-    position: absolute;
-    top: 45px;
-    width: 100px;
-    height: 18px;
+    padding: 2px 8px;
     color: #fff;
     font-size: 12px;
 }
 
-.release-history .panel-heading .back-btn {
-    position: absolute;
-    top: 45px;
-    right: 10px;
+.release-history .back-btn {
+    margin-left: auto;
 }
 
 .release-history .release-info {

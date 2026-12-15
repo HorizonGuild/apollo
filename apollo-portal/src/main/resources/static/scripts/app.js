@@ -15,6 +15,7 @@
  *
  */
 var prefixPath = window.localStorage.getItem("prefixPath") || "";
+var appAssetVersion = document.currentScript ? new URL(document.currentScript.src, document.baseURI).search : "";
 
 /**utils*/
 var appUtil = angular.module('app.util', ['toastr', 'ngCookies', 'pascalprecht.translate'])
@@ -30,7 +31,7 @@ var appUtil = angular.module('app.util', ['toastr', 'ngCookies', 'pascalprecht.t
         $translateProvider.useCookieStorage();
         $translateProvider.useStaticFilesLoader({
             prefix: prefixLocation + '/i18n/',
-            suffix: '.json'
+            suffix: '.json' + appAssetVersion
         });
         $translateProvider.registerAvailableLanguageKeys(['en', 'zh-CN'], {
                               'zh-*': 'zh-CN',

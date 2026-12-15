@@ -1,4 +1,9 @@
 {
+  "Config.History.Editor": "修改人",
+  "Config.History.Publisher": "发布人 / 操作人",
+  "Config.History.EditorUnavailable": "该记录没有可显示的修改人",
+  "Config.History.PanelWidth": "历史页面总宽度",
+  "Config.History.ResizeColumn": "调节列宽",
   "Common.DateRange.QuickRanges": "快捷时间范围",
   "Common.DateRange.Today": "当天",
   "Common.DateRange.Last3Days": "最近 3 天",

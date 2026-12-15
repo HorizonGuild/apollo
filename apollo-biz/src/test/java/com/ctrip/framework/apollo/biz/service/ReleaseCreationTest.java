@@ -21,10 +21,13 @@ import com.google.gson.Gson;
 import com.ctrip.framework.apollo.biz.AbstractIntegrationTest;
 import com.ctrip.framework.apollo.biz.entity.GrayReleaseRule;
 import com.ctrip.framework.apollo.biz.entity.Namespace;
+import com.ctrip.framework.apollo.biz.entity.NamespaceLock;
 import com.ctrip.framework.apollo.biz.entity.Release;
 import com.ctrip.framework.apollo.biz.entity.ReleaseHistory;
 import com.ctrip.framework.apollo.common.constants.GsonType;
 import com.ctrip.framework.apollo.common.constants.ReleaseOperation;
+import com.ctrip.framework.apollo.common.constants.ReleaseOperationContext;
+import com.ctrip.framework.apollo.common.exception.BadRequestException;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -46,6 +49,8 @@ public class ReleaseCreationTest extends AbstractIntegrationTest {
   private NamespaceBranchService namespaceBranchService;
   @Autowired
   private ReleaseHistoryService releaseHistoryService;
+  @Autowired
+  private NamespaceLockService namespaceLockService;
 
   private String testApp = "test";
   private String testNamespace = "application";
@@ -82,6 +87,32 @@ public class ReleaseCreationTest extends AbstractIntegrationTest {
     Assert.assertEquals(ReleaseOperation.NORMAL_RELEASE, releaseHistory.getOperation());
     Assert.assertEquals(latestRelease.getId(), releaseHistory.getReleaseId());
     Assert.assertEquals(0, releaseHistory.getPreviousReleaseId());
+  }
+
+
+  @Test
+  @Sql(scripts = "/sql/release-creation-test.sql",
+      executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+  @Sql(scripts = "/sql/clean.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+  public void testPublishRecordsEditorFromTheNamespaceLock() {
+    Namespace namespace = instanceNamespace(100, "only-master");
+    NamespaceLock lock = new NamespaceLock();
+    lock.setNamespaceId(namespace.getId());
+    lock.setDataChangeCreatedBy("config-editor");
+    lock.setDataChangeLastModifiedBy("config-editor");
+    namespaceLockService.tryLock(lock);
+
+    Assert.assertThrows(BadRequestException.class,
+        () -> releaseService.publish(namespace, "", "", "config-editor", false));
+    releaseService.publish(namespace, "", "", "config-publisher", false);
+
+    ReleaseHistory history = releaseHistoryService
+        .findReleaseHistoriesByNamespace(testApp, "only-master", testNamespace, pageable)
+        .getContent().get(0);
+    Map<String, Object> context = GSON.fromJson(history.getOperationContext(), GsonType.CONFIG);
+    Assert.assertEquals("config-editor", context.get(ReleaseOperationContext.CONFIG_EDITOR));
+    Assert.assertEquals("config-publisher", history.getDataChangeCreatedBy());
+    Assert.assertNull(namespaceLockService.findLock(namespace.getId()));
   }
 
 

@@ -1,4 +1,9 @@
 {
+  "Config.History.Editor": "Editor",
+  "Config.History.Publisher": "Publisher / operator",
+  "Config.History.EditorUnavailable": "Editor unavailable for this record",
+  "Config.History.PanelWidth": "Release History panel width",
+  "Config.History.ResizeColumn": "Resize column",
   "Common.DateRange.QuickRanges": "Quick time ranges",
   "Common.DateRange.Today": "Today",
   "Common.DateRange.Last3Days": "Last 3 days",

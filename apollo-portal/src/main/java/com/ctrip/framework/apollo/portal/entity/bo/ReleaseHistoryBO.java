@@ -34,6 +34,8 @@ public class ReleaseHistoryBO {
 
   private String branchName;
 
+  private String editor;
+
   private String operator;
 
   private String operatorDisplayName;
@@ -97,6 +99,14 @@ public class ReleaseHistoryBO {
 
   public void setBranchName(String branchName) {
     this.branchName = branchName;
+  }
+
+  public String getEditor() {
+    return editor;
+  }
+
+  public void setEditor(String editor) {
+    this.editor = editor;
   }
 
   public String getOperator() {
