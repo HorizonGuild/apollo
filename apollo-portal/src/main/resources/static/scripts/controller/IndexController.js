@@ -62,6 +62,9 @@ function IndexController($scope, $window, $translate, toastr, AppUtil, AppServic
         $scope.allPublicNamespaces = [];
         $scope.visitedApps = [];
 
+        // The application list must stay visible when the favorites request is unavailable.
+        $("#app-list").removeClass("hidden");
+
         initCreateApplicationPermission();
 
         getUserCreatedApps();
@@ -97,10 +100,6 @@ function IndexController($scope, $window, $translate, toastr, AppUtil, AppServic
             .then(function (result) {
                 $scope.favoritesPage += 1;
                 $scope.hasMoreFavorites = result.length == size;
-
-                if ($scope.favoritesPage == 1) {
-                    $("#app-list").removeClass("hidden");
-                }
 
                 if (!result || result.length == 0) {
                     return;
