@@ -21,6 +21,7 @@ import com.ctrip.framework.apollo.portal.controller.HubLoginController;
 import com.ctrip.framework.apollo.portal.environment.Env;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
+import java.util.Set;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -45,6 +46,9 @@ import org.springframework.web.servlet.resource.ResourceHttpRequestHandler;
 @Profile("auth")
 public class HubRequestAccess implements WebMvcConfigurer, HandlerInterceptor {
   private static final String ACCESS = HubRequestAccess.class.getName() + ".access";
+  private static final Set<String> APPLICATION_PAGES = Set.of(
+      "/index.html", "/config.html", "/config/history.html", "/config/diff.html",
+      "/config/sync.html");
   private final HubSessionClient hub;
   private final HubLoginController login;
 
@@ -95,8 +99,7 @@ public class HubRequestAccess implements WebMvcConfigurer, HandlerInterceptor {
       return true;
     }
     if (!(handler instanceof HandlerMethod)) {
-      if (read && handler instanceof ResourceHttpRequestHandler
-          && ("/index.html".equals(path) || "/config.html".equals(path))) {
+      if (isApplicationPageNavigation(path, read, handler)) {
         return true;
       }
       throw new ResponseStatusException(HttpStatus.FORBIDDEN);
@@ -115,6 +118,13 @@ public class HubRequestAccess implements WebMvcConfigurer, HandlerInterceptor {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
     return true;
+  }
+
+  static boolean isApplicationPageNavigation(String path, boolean read, Object handler) {
+    // The welcome page may be handled by a view controller. Application data still uses
+    // the permission-checked APIs.
+    return read && ("/".equals(path)
+        || (handler instanceof ResourceHttpRequestHandler && APPLICATION_PAGES.contains(path)));
   }
 
   public static boolean allowsAnyEnvironment(String appId) {
