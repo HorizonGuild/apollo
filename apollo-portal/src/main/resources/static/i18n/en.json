@@ -840,6 +840,7 @@
   "ConfigExport.Title": "Config Export/Import",
   "ConfigExport.Env.TitleTips" : "(The data (application, cluster and namespace) of one cluster can be migrated to another cluster by exporting and importing the configuration)",
   "ConfigExport.App.TitleTips" : "(All configurations of an application in a specified environment and cluster can be migrated to another cluster by exporting and importing the configuration)",
+  "ConfigExport.NoAuthorizedApps": "No applications are available to export.",
   "ConfigExport.SelectExportEnv" : "Select the environment to export",
   "ConfigExport.SelectImportEnv" : "Select the environment to import",
   "ConfigExport.ExportTips" : "In case of large amount of data, the export speed is slow. Please wait patiently",

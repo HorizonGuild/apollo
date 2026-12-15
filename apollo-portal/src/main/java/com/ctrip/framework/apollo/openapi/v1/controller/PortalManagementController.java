@@ -629,14 +629,16 @@ public class PortalManagementController implements PortalManagementApi {
   }
 
   @Override
-  @PreAuthorize(value = "@unifiedPermissionValidator.isAppAdmin(#appId)")
+  @HubAllowed("view")
+  @PreAuthorize(value = "@unifiedPermissionValidator.canExportAppConfig(#appId, #env)")
   public ResponseEntity<Void> checkExportAppConfig(String appId, String env, String clusterName) {
     requirePortalUserRequest();
     return ResponseEntity.ok().build();
   }
 
   @Override
-  @PreAuthorize(value = "@unifiedPermissionValidator.isAppAdmin(#appId)")
+  @HubAllowed("view")
+  @PreAuthorize(value = "@unifiedPermissionValidator.canExportAppConfig(#appId, #env)")
   public ResponseEntity<Resource> exportAppConfig(String appId, String env, String clusterName) {
     requirePortalUserRequest();
     Env targetEnv = parseEnv(env);

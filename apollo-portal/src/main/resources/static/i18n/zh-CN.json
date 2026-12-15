@@ -840,6 +840,7 @@
   "ConfigExport.Title": "配置导出导入",
   "ConfigExport.Env.TitleTips" : "（通过导出导入配置，把一个集群的数据（应用、集群、Namespace）迁移到另外一个集群）",
   "ConfigExport.App.TitleTips" : "（通过导出导入配置，把一个应用在指定环境和集群下的所有配置迁移到另外一个集群）",
+  "ConfigExport.NoAuthorizedApps": "当前没有可导出的已授权应用。",
   "ConfigExport.SelectExportEnv" : "选择导出的环境",
   "ConfigExport.SelectImportEnv" : "选择导入的环境",
   "ConfigExport.ImportConflictLabel" : "导入时该如何处理已存在的 Namespace",

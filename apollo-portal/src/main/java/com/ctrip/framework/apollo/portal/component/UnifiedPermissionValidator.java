@@ -143,6 +143,11 @@ public class UnifiedPermissionValidator implements PermissionValidator {
     return getDelegate().isSuperAdmin();
   }
 
+  public boolean canExportAppConfig(String appId, String env) {
+    return HubRequestAccess.isManaged() ? HubRequestAccess.allows(appId, env, "view")
+        : isAppAdmin(appId);
+  }
+
   @Override
   public boolean hasReadApplicationPermission(String appId) {
     if (HubRequestAccess.isManaged()) {

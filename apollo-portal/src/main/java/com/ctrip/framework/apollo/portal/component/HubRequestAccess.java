@@ -49,7 +49,7 @@ public class HubRequestAccess implements WebMvcConfigurer, HandlerInterceptor {
   private static final String ACCESS = HubRequestAccess.class.getName() + ".access";
   private static final Set<String> APPLICATION_PAGES = Set.of(
       "/index.html", "/config.html", "/config/history.html", "/config/diff.html",
-      "/config/sync.html");
+      "/config/sync.html", "/config_export.html", "/user-manage.html");
   private final HubSessionClient hub;
   private final HubLoginController login;
 

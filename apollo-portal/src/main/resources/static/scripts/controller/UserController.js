@@ -60,6 +60,7 @@ function UserController($scope, $window, $translate, toastr, AppUtil, UserServic
                 if (!result) {
                     return;
                 }
+                $scope.readOnlyProfile = result.hubManaged;
                 $scope.createdUsers = [result];
                 $scope.filterUser = [result];
             });

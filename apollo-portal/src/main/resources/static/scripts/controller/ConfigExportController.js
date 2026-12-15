@@ -19,16 +19,54 @@ config_export_module.controller('ConfigExportController',
                                  'EnvService',
                                  'ExportService',
                                  'ClusterService',
-                                 'AppUtil',
+                                 'AppUtil', 'UserService', 'PermissionService', '$q',
                                  function ($scope, $location, $window, $http, $translate, toastr, AppService,
                                            EnvService,
                                            ExportService,
                                            ClusterService,
-                                           AppUtil) {
+                                           AppUtil, UserService, PermissionService, $q) {
 
                                      $scope.importOptions = {conflictAction: 'ignore'};
                                      $scope.cluster = {};
                                      $scope.appConfigBtnDisabled = true;
+
+                                     $q.all([UserService.load_user(), PermissionService.has_root_permission()])
+                                         .then(function (results) {
+                                             $scope.hasRootPermission = results[1].hasPermission;
+                                             $scope.scopedExport = results[0].hubManaged && !$scope.hasRootPermission;
+                                             $scope.allowSwitchingTabs = true;
+                                             $scope.exportModeLoaded = true;
+                                             if ($scope.scopedExport) {
+                                                 return AppService.find_apps().then(function (apps) {
+                                                     $scope.exportApps = apps;
+                                                 });
+                                             }
+                                         }).catch(AppUtil.showErrorMsg);
+
+                                     $scope.loadExportEnvironments = function () {
+                                         var appId = $scope.cluster.appId;
+                                         $scope.cluster.env = '';
+                                         $scope.cluster.name = '';
+                                         $scope.appEnvironments = [];
+                                         $scope.clusterNames = [];
+                                         if (appId) {
+                                             AppService.load_nav_tree(appId).then(function (environments) {
+                                                 if ($scope.cluster.appId === appId) {
+                                                     $scope.appEnvironments = AppUtil.collectData(environments) || [];
+                                                 }
+                                             }).catch(AppUtil.showErrorMsg);
+                                         }
+                                     };
+
+                                     $scope.loadExportClusters = function () {
+                                         var env = $scope.appEnvironments.find(function (entry) {
+                                             return entry.env === $scope.cluster.env;
+                                         });
+                                         $scope.clusterNames = env ? (env.clusters || []).map(function (cluster) {
+                                             return cluster.name;
+                                         }) : [];
+                                         $scope.cluster.name = '';
+                                     };
 
                                      EnvService.find_all_envs().then(function (result) {
                                          $scope.exportEnvs = [];
@@ -131,13 +169,15 @@ config_export_module.controller('ConfigExportController',
                                      };
 
                                      $scope.exportAppConfig = function () {
-                                         if (!$scope.cluster.appId || !$scope.cluster.env || !$scope.cluster.name || !$scope.cluster.info) {
+                                         if (!$scope.cluster.appId || !$scope.cluster.env || !$scope.cluster.name ||
+                                             (!$scope.scopedExport && !$scope.cluster.info)) {
                                               toastr.warning($translate.instant('ConfigExport.PleaseEnterAppIdAndEnvAndCluster'));
                                               return;
                                          }
 
-                                         var exportUrl = AppUtil.prefixPath() + '/openapi/v1/apps/' + $scope.cluster.appId +
-                                         '/envs/' + $scope.cluster.env + '/clusters/' + $scope.cluster.name + '/export';
+                                         var exportUrl = AppUtil.prefixPath() + '/openapi/v1/apps/' + encodeURIComponent($scope.cluster.appId) +
+                                         '/envs/' + encodeURIComponent($scope.cluster.env) +
+                                         '/clusters/' + encodeURIComponent($scope.cluster.name) + '/export';
 
                                          $http({
                                              method: 'HEAD',

@@ -40,7 +40,7 @@
                 <div class="row">
                     <header class="panel-heading">
                         {{'UserMange.Title' | translate }}
-                        <small>
+                        <small ng-if="!readOnlyProfile">
                             {{'UserMange.TitleTips' | translate }}
                         </small>
                     </header>
@@ -74,15 +74,15 @@
                             <tr>
                                 <th style="text-align: left">{{'UserMange.UserName' | translate }}</th>
                                 <th style="text-align: left">{{'UserMange.UserDisplayName' | translate }}</th>
-                                <th style="text-align: left">{{'UserMange.Email' | translate }}</th>
-                                <th style="text-align: left">{{'UserMange.Enabled' | translate }}</th>
-                                <th style="text-align: left">{{'UserMange.Operation' | translate }}</th>
+                                <th ng-if="!readOnlyProfile" style="text-align: left">{{'UserMange.Email' | translate }}</th>
+                                <th ng-if="!readOnlyProfile" style="text-align: left">{{'UserMange.Enabled' | translate }}</th>
+                                <th ng-if="!readOnlyProfile" style="text-align: left">{{'UserMange.Operation' | translate }}</th>
                             </tr>
                             <tr ng-repeat="user in filterUser" href="#" class="hover cursor-pointer">
                                 <td>{{ user.userId }}</td>
                                 <td>{{ user.name }}</td>
-                                <td>{{ user.email }}</td>
-                                <td>
+                                <td ng-if="!readOnlyProfile">{{ user.email }}</td>
+                                <td ng-if="!readOnlyProfile">
                                     <span class="label label-primary no-radius namespace-label" data-tooltip="tooltip"
                                           data-placement="bottom"
                                           ng-show="user.enabled === 1">{{('UserMange.Enable' | translate)}}
@@ -92,7 +92,7 @@
                                           ng-show="user.enabled === 0">{{('UserMange.Disable' | translate)}}
                                     </span>
                                 </td>
-                                <td>
+                                <td ng-if="!readOnlyProfile">
                                     <span class="btn btn-primary" ng-click="changeStatus('3', user)">
                                         {{'UserMange.Edit' | translate }}
                                     </span>
@@ -103,7 +103,7 @@
                             </tr>
                         </table>
                     </div>
-                    <div ng-show="status==='2' || status==='3'">
+                    <div ng-if="!readOnlyProfile && (status==='2' || status==='3')">
                         <form class="form-horizontal panel-body" name="appForm"
                               valdr-type="App" ng-submit="createOrUpdateUser()">
                             <span>{{status==='3' ? ('UserMange.Edit' | translate) : ('UserMange.Add' | translate) }}</span>

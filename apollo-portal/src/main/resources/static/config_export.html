@@ -32,12 +32,12 @@
 <body>
 <apollonav></apollonav>
 <div class="container-fluid" ng-controller="ConfigExportController">
-    <div class="col-md-10 col-md-offset-1 panel">
+    <div class="col-md-10 col-md-offset-1 panel" ng-if="exportModeLoaded">
         <ul class="nav nav-tabs">
             <li role="presentation" ng-class="{false:'disabled'}[allowSwitchingTabs]" class="active" ng-if="hasRootPermission">
                 <a ng-disabled="!allowSwitchingTabs" style="border-left-style:none" href="#env_config" data-toggle="tab">{{'ConfigExport.Env.Tab' | translate}}</a>
             </li>
-            <li role="presentation" ng-class="{false:'disabled'}[allowSwitchingTabs]">
+            <li role="presentation" ng-class="{active: !hasRootPermission, disabled: !allowSwitchingTabs}">
                 <a ng-disabled="!allowSwitchingTabs" href="#app_config"  data-toggle="tab">{{'ConfigExport.App.Tab' | translate}}</a>
             </li>
         </ul>
@@ -127,9 +127,50 @@
                 <section class="panel-body">
                     <header class="panel-heading">
                         {{'ConfigExport.Title' | translate }}
-                        <small>{{'ConfigExport.App.TitleTips' | translate }}</small>
+                        <small ng-if="!scopedExport">{{'ConfigExport.App.TitleTips' | translate }}</small>
                     </header>
-                    <form class="form-horizontal" style="padding-top: 15px;">
+                    <form class="form-horizontal" ng-if="scopedExport" ng-submit="exportAppConfig()">
+                        <p ng-if="exportApps && !exportApps.length" class="text-muted">
+                            {{'ConfigExport.NoAuthorizedApps' | translate}}
+                        </p>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label" for="export-app">{{'Common.AppId' | translate}}</label>
+                            <div class="col-sm-5">
+                                <select id="export-app" class="form-control" ng-model="cluster.appId"
+                                        ng-options="app.appId as app.appId for app in exportApps"
+                                        ng-change="loadExportEnvironments()" required>
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label" for="export-env">{{'ConfigExport.EnvName' | translate}}</label>
+                            <div class="col-sm-5">
+                                <select id="export-env" class="form-control" ng-model="cluster.env"
+                                        ng-options="entry.env as entry.env for entry in appEnvironments"
+                                        ng-change="loadExportClusters()" ng-disabled="!appEnvironments.length" required>
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label" for="export-cluster">{{'Common.ClusterName' | translate}}</label>
+                            <div class="col-sm-5">
+                                <select id="export-cluster" class="form-control" ng-model="cluster.name"
+                                        ng-options="name for name in clusterNames"
+                                        ng-disabled="!clusterNames.length" required>
+                                    <option value=""></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-offset-2">
+                            <button type="submit" class="btn btn-primary" ng-disabled="!cluster.name">
+                                {{'ConfigExport.Export' | translate}}
+                            </button>
+                        </div>
+                    </form>
+
+                    <form ng-if="!scopedExport" class="form-horizontal" style="padding-top: 15px;">
                         <div class="form-group" valdr-form-group>
                             <label class="col-sm-2 control-label">
                                 <apollorequiredfield></apollorequiredfield>
@@ -178,9 +219,9 @@
                         </div>
                     </form>
 
-                    <hr>
+                    <hr ng-if="!scopedExport">
 
-                    <form class="form-horizontal">
+                    <form ng-if="!scopedExport" class="form-horizontal">
                         <div class="form-group">
                             <label class="col-sm-2 control-label">{{'ConfigExport.ImportConflictLabel' | translate }}</label>
                             <div class="col-sm-9">
